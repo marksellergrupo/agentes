@@ -1,0 +1,20 @@
+{
+    "name": "markseller/agentes-marksuite",
+    "description": "Estrutura de agentes de IA da Mark Seller (Claude Sonnet 5.5 via Messages API)",
+    "type": "project",
+    "require": {
+        "php": "^8.1",
+        "anthropic-ai/sdk": "^1.0",
+        "guzzlehttp/guzzle": "^7"
+    },
+    "autoload": {
+        "psr-4": {
+            "MarkSeller\\Agentes\\": "src/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "php-http/discovery": true
+        }
+    }
+}

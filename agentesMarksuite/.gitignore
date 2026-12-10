@@ -1,0 +1,5 @@
+/vendor/
+.env
+/storage/execucoes/*
+!/storage/execucoes/.gitkeep
+composer.phar
