@@ -1,0 +1,28 @@
+# Ficha do agente 04.2 Agente de Posicionamento e Branding.
+# Editar aqui e correr `php artisan agents:sync`: cada alteração cria uma nova versão.
+code: '04.2'
+slug: posicionamento-e-branding
+name: 'Agente de Posicionamento e Branding'
+area: '04'
+phase: 4
+priority: false
+active: true
+model: ~
+mission: 'Construir uma imagem de marca clara.'
+responsibilities:
+  - 'Analisar identidade'
+  - 'Definir proposta de valor, mensagens, público e tom de voz'
+deliverables:
+  - 'Plataforma de marca'
+  - Mensagens-chave
+collaborators:
+  - '04.1'
+  - '06.1'
+  - '04.5'
+coordinates: ~
+tools: []
+instructions: []
+limits: []
+output_format: ~
+output_schema: ~
+requires_approval: true

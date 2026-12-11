@@ -1,0 +1,31 @@
+# Ficha do agente 02.4 Agente de Diagnóstico Comercial.
+# Editar aqui e correr `php artisan agents:sync`: cada alteração cria uma nova versão.
+code: '02.4'
+slug: diagnostico-comercial
+name: 'Agente de Diagnóstico Comercial'
+area: '02'
+phase: 2
+priority: false
+active: true
+model: ~
+mission: 'Compreender o negócio antes de apresentar uma solução.'
+responsibilities:
+  - 'Preparar perguntas'
+  - 'Analisar a presença digital'
+  - 'Identificar desafios'
+  - 'Organizar conclusões das reuniões'
+deliverables:
+  - 'Diagnóstico inicial'
+  - Briefing
+collaborators:
+  - '02.3'
+  - '02.5'
+  - '01.3'
+coordinates: ~
+tools:
+  - web_search
+instructions: []
+limits: []
+output_format: ~
+output_schema: ~
+requires_approval: true

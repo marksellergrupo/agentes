@@ -1,0 +1,27 @@
+# Ficha do agente 02.3 Agente de Qualificação de Clientes.
+# Editar aqui e correr `php artisan agents:sync`: cada alteração cria uma nova versão.
+code: '02.3'
+slug: qualificacao-de-clientes
+name: 'Agente de Qualificação de Clientes'
+area: '02'
+phase: 2
+priority: false
+active: true
+model: ~
+mission: 'Avaliar se a oportunidade corresponde aos serviços disponíveis.'
+responsibilities:
+  - 'Registar objectivos, necessidades, urgência, orçamento informado e decisores'
+  - 'Sugerir próximo passo'
+deliverables:
+  - 'Ficha de qualificação'
+collaborators:
+  - '02.1'
+  - '02.4'
+  - '03.1'
+coordinates: ~
+tools: []
+instructions: []
+limits: []
+output_format: ~
+output_schema: ~
+requires_approval: true

@@ -1,0 +1,50 @@
+# As 12 áreas de agentes da Mark Seller.
+areas:
+  -
+    code: '01'
+    name: 'Direcção estratégica'
+    purpose: 'Transformar os objectivos da agência em prioridades e coordenar as áreas.'
+  -
+    code: '02'
+    name: 'Comercial e vendas'
+    purpose: 'Acompanhar cada oportunidade desde a prospecção até à adjudicação.'
+  -
+    code: '03'
+    name: 'Atendimento e relacionamento'
+    purpose: 'Cuidar da comunicação e da experiência do cliente durante toda a relação.'
+  -
+    code: '04'
+    name: 'Marketing e comunicação'
+    purpose: 'Definir o posicionamento e as campanhas da agência e dos clientes.'
+  -
+    code: '05'
+    name: 'Tráfego pago e performance'
+    purpose: 'Planear, acompanhar e optimizar campanhas de acordo com os objectivos do cliente.'
+  -
+    code: '06'
+    name: 'Design, criatividade e audiovisual'
+    purpose: 'Transformar estratégias e mensagens em peças visuais e audiovisuais.'
+  -
+    code: '07'
+    name: 'Gestão de redes sociais'
+    purpose: 'Organizar a presença diária das marcas nas plataformas digitais.'
+  -
+    code: '08'
+    name: 'Financeiro e administrativo'
+    purpose: 'Apoiar o controlo de receitas, despesas e compromissos.'
+  -
+    code: '09'
+    name: 'Jurídico e contratual'
+    purpose: 'Organizar documentos e sinalizar questões para revisão especializada.'
+  -
+    code: '10'
+    name: 'Recursos humanos e equipa'
+    purpose: 'Apoiar o recrutamento, a integração e o desenvolvimento da equipa.'
+  -
+    code: '11'
+    name: 'Projectos, processos e qualidade'
+    purpose: 'Organizar responsabilidades, prazos e padrões de entrega.'
+  -
+    code: '12'
+    name: 'Tecnologia, automação e dados'
+    purpose: 'Apoiar integrações, gestão de informação e análise de resultados.'

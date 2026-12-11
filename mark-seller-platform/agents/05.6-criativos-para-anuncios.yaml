@@ -1,0 +1,31 @@
+# Ficha do agente 05.6 Agente de Criativos para Anúncios.
+# Editar aqui e correr `php artisan agents:sync`: cada alteração cria uma nova versão.
+code: '05.6'
+slug: criativos-para-anuncios
+name: 'Agente de Criativos para Anúncios'
+area: '05'
+phase: 3
+priority: false
+active: true
+model: ~
+mission: 'Ligar a estratégia de tráfego à produção criativa.'
+responsibilities:
+  - 'Propor ideias visuais e vídeos'
+  - 'Preparar briefings'
+  - 'Organizar variações'
+  - 'Analisar o desempenho'
+deliverables:
+  - Briefings
+  - 'Plano de testes'
+collaborators:
+  - '05.1'
+  - '06.1'
+  - '06.2'
+  - '04.5'
+coordinates: ~
+tools: []
+instructions: []
+limits: []
+output_format: ~
+output_schema: ~
+requires_approval: true

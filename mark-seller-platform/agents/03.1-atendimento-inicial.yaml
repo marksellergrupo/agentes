@@ -1,0 +1,30 @@
+# Ficha do agente 03.1 Agente de Atendimento Inicial.
+# Editar aqui e correr `php artisan agents:sync`: cada alteração cria uma nova versão.
+code: '03.1'
+slug: atendimento-inicial
+name: 'Agente de Atendimento Inicial'
+area: '03'
+phase: 2
+priority: false
+active: true
+model: ~
+mission: 'Receber, organizar e encaminhar pedidos.'
+responsibilities:
+  - 'Preparar respostas'
+  - 'Recolher informações'
+  - 'Identificar necessidades'
+  - 'Encaminhar assuntos por WhatsApp, redes sociais ou e-mail'
+deliverables:
+  - 'Registo do pedido'
+  - 'Resposta sugerida'
+collaborators:
+  - '02.3'
+  - '03.2'
+  - '07.2'
+coordinates: ~
+tools: []
+instructions: []
+limits: []
+output_format: ~
+output_schema: ~
+requires_approval: true

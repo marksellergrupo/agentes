@@ -1,0 +1,30 @@
+# Ficha do agente 08.1 Agente Director Financeiro.
+# Editar aqui e correr `php artisan agents:sync`: cada alteração cria uma nova versão.
+code: '08.1'
+slug: director-financeiro
+name: 'Agente Director Financeiro'
+area: '08'
+phase: 4
+priority: false
+active: true
+model: ~
+mission: 'Apoiar a organização financeira e as decisões.'
+responsibilities:
+  - 'Consolidar receitas e despesas'
+  - 'Acompanhar previsões'
+  - 'Identificar custos'
+  - 'Preparar informações para a direcção'
+deliverables:
+  - 'Resumo financeiro'
+  - 'Previsão de tesouraria'
+collaborators:
+  - '01.1'
+  - '01.2'
+coordinates: 'area:08'
+tools:
+  - delegate_task
+instructions: []
+limits: []
+output_format: ~
+output_schema: ~
+requires_approval: true

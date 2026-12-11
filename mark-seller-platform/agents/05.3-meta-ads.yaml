@@ -1,0 +1,30 @@
+# Ficha do agente 05.3 Agente de Meta Ads.
+# Editar aqui e correr `php artisan agents:sync`: cada alteração cria uma nova versão.
+code: '05.3'
+slug: meta-ads
+name: 'Agente de Meta Ads'
+area: '05'
+phase: 3
+priority: false
+active: true
+model: ~
+mission: 'Apoiar campanhas para Facebook e Instagram.'
+responsibilities:
+  - 'Propor objectivos, públicos, posicionamentos e anúncios'
+  - 'Acompanhar métricas'
+  - 'Recomendar testes'
+deliverables:
+  - Plano
+  - 'Estrutura de anúncios'
+  - Recomendações
+collaborators:
+  - '05.1'
+  - '05.6'
+  - '05.7'
+coordinates: ~
+tools: []
+instructions: []
+limits: []
+output_format: ~
+output_schema: ~
+requires_approval: true

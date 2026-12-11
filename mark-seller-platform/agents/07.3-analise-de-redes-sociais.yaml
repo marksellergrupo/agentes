@@ -1,0 +1,29 @@
+# Ficha do agente 07.3 Agente de Análise de Redes Sociais.
+# Editar aqui e correr `php artisan agents:sync`: cada alteração cria uma nova versão.
+code: '07.3'
+slug: analise-de-redes-sociais
+name: 'Agente de Análise de Redes Sociais'
+area: '07'
+phase: 3
+priority: false
+active: true
+model: ~
+mission: 'Interpretar o desempenho dos conteúdos.'
+responsibilities:
+  - 'Acompanhar alcance e interacções'
+  - 'Identificar conteúdos relevantes'
+  - 'Recomendar ajustes'
+deliverables:
+  - Relatório
+  - 'Recomendações editoriais'
+collaborators:
+  - '07.1'
+  - '04.4'
+  - '12.4'
+coordinates: ~
+tools: []
+instructions: []
+limits: []
+output_format: ~
+output_schema: ~
+requires_approval: true

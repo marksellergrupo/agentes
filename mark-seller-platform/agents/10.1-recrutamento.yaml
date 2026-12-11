@@ -1,0 +1,28 @@
+# Ficha do agente 10.1 Agente de Recrutamento.
+# Editar aqui e correr `php artisan agents:sync`: cada alteração cria uma nova versão.
+code: '10.1'
+slug: recrutamento
+name: 'Agente de Recrutamento'
+area: '10'
+phase: 4
+priority: false
+active: true
+model: ~
+mission: 'Apoiar a identificação e selecção de profissionais.'
+responsibilities:
+  - 'Preparar descrições de funções'
+  - 'Organizar candidaturas'
+  - 'Criar perguntas e fichas de avaliação'
+deliverables:
+  - 'Anúncio de vaga'
+  - 'Resumo de candidatos'
+collaborators:
+  - '10.2'
+  - '01.1'
+coordinates: ~
+tools: []
+instructions: []
+limits: []
+output_format: ~
+output_schema: ~
+requires_approval: true
