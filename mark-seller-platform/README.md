@@ -28,7 +28,9 @@ php artisan key:generate
 php artisan migrate --seed      # papéis, 51 agentes, utilizador da direcção, cliente de exemplo
 ```
 
-Para correr, abra dois terminais:
+A forma mais simples de ligar tudo é dar **duplo clique em `iniciar.bat`**: liga o MySQL (se estiver desligado), o site e a fila dos agentes, e abre o browser. Para desligar, feche as janelas "Mark Seller - Site" e "Mark Seller - Agentes".
+
+Para correr à mão, com o MySQL já ligado, abra dois terminais:
 
 ```bash
 php artisan serve               # painel em http://localhost:8000/admin
