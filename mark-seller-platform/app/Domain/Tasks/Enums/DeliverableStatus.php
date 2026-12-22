@@ -12,11 +12,13 @@ enum DeliverableStatus: string implements HasColor, HasLabel
     case Aprovado = 'aprovado';
     case Rejeitado = 'rejeitado';
     case Substituido = 'substituido'; // houve pedido de alterações e existe versão nova
+    case Automatico = 'automatico';   // passo de pipeline sem ponto de controlo: segue sozinho (sem aprovação humana)
 
     public function getLabel(): string
     {
         return match ($this) {
             self::Interno => 'Interno',
+            self::Automatico => 'Aceite automaticamente',
             self::Pendente => 'Pendente',
             self::Aprovado => 'Aprovado',
             self::Rejeitado => 'Rejeitado',
@@ -28,6 +30,7 @@ enum DeliverableStatus: string implements HasColor, HasLabel
     {
         return match ($this) {
             self::Interno => 'gray',
+            self::Automatico => 'info',
             self::Pendente => 'warning',
             self::Aprovado => 'success',
             self::Rejeitado => 'danger',

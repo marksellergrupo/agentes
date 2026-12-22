@@ -5,6 +5,7 @@ namespace App\Domain\Approvals\Actions;
 use App\Domain\Approvals\ApprovalDecision;
 use App\Domain\Approvals\Events\TaskApproved;
 use App\Domain\Approvals\Models\Approval;
+use App\Domain\Pipelines\PipelineRunner;
 use App\Domain\Tasks\Enums\DeliverableStatus;
 use App\Domain\Tasks\Enums\TaskStatus;
 use App\Domain\Tasks\Models\Task;
@@ -20,6 +21,10 @@ use InvalidArgumentException;
  */
 class DecideDeliverable
 {
+    public function __construct(private PipelineRunner $pipelines)
+    {
+    }
+
     public function handle(User $user, Task $task, ApprovalDecision $decision, ?string $comment = null): Approval
     {
         Gate::forUser($user)->authorize('decide', $task);
@@ -59,6 +64,12 @@ class DecideDeliverable
 
         if ($decision === ApprovalDecision::Aprovado) {
             TaskApproved::dispatch($approval);
+            // Ponto de controlo de um pipeline: a aprovação liberta os passos seguintes.
+            $this->pipelines->stepApproved($task, $deliverable->refresh());
+        }
+
+        if ($decision === ApprovalDecision::Rejeitado) {
+            $this->pipelines->stepRejected($task);
         }
 
         if ($decision === ApprovalDecision::Alteracoes) {

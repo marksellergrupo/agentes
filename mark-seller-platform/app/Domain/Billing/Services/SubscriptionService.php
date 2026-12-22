@@ -9,6 +9,7 @@ use App\Domain\Billing\Models\Payment;
 use App\Domain\Billing\Models\Plan;
 use App\Domain\Billing\Models\Subscription;
 use App\Domain\Clients\Models\Client;
+use App\Domain\Pipelines\PipelineRunner;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -125,13 +126,18 @@ class SubscriptionService
             && $actual->plan_id === $plan->id
             && $actual->status === SubscriptionStatus::Activa;
 
-        return Subscription::updateOrCreate(['client_id' => $client->id], [
+        $subscription = Subscription::updateOrCreate(['client_id' => $client->id], [
             'plan_id' => $plan->id,
             'status' => SubscriptionStatus::Activa,
             'current_period_start' => $renovacao ? $actual->current_period_start : now(),
             'current_period_end' => ($renovacao ? $actual->current_period_end->copy() : now())->addDays($days),
             'cancelled_at' => null,
         ]);
+
+        // Pacote pago confirmado: se a agência ainda não fez o diagnóstico desta empresa, começa agora.
+        DB::afterCommit(fn () => rescue(fn () => app(PipelineRunner::class)->startOnboarding($client->fresh())));
+
+        return $subscription;
     }
 
     /** Marca como expiradas as assinaturas cujo período acabou (corre todos os dias). */

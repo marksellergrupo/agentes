@@ -31,6 +31,14 @@ class FakeLlm implements LlmClient
         return $this;
     }
 
+    /** Substitui o guião do agente (descarta as respostas ainda não usadas). */
+    public function replace(string $agentCode, object ...$responses): static
+    {
+        $this->scripts[$agentCode] = $responses;
+
+        return $this;
+    }
+
     public function create(string $model, string $system, array $messages, array $tools, string $effort): object
     {
         if (! preg_match('/^És o .+? \((\d{2}\.\d)\)/m', $system, $m)) {

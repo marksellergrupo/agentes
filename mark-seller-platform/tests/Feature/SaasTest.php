@@ -39,7 +39,7 @@ it('uma pessoa cria a conta da empresa e fica administradora com o período expe
     Filament::setCurrentPanel('app');
 
     Livewire::test(RegisterCompany::class)
-        ->fillForm(['name' => 'Padaria Kianda', 'sector' => 'Alimentação', 'plan_id' => ($this->plano)('experimental')->id])
+        ->fillForm(['name' => 'Padaria Kianda', 'sector' => 'Alimentação', 'offer' => 'Pão e bolos', 'main_goal' => 'vendas', 'plan_id' => ($this->plano)('experimental')->id])
         ->call('register')
         ->assertHasNoFormErrors();
 

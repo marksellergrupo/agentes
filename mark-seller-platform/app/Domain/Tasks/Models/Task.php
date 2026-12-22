@@ -27,7 +27,7 @@ class Task extends Model
     use LogsActivity;
 
     protected $fillable = [
-        'client_id', 'parent_task_id', 'root_task_id', 'agent_id', 'workflow', 'requested_by', 'level',
+        'client_id', 'parent_task_id', 'root_task_id', 'agent_id', 'workflow', 'pipeline_step_id', 'requested_by', 'level',
         'title', 'objective', 'context', 'collaborators', 'expected_deliverable', 'due', 'due_date', 'validation',
         'status', 'error', 'api_calls', 'input_tokens', 'output_tokens', 'cost_usd', 'started_at', 'finished_at',
     ];
@@ -151,6 +151,13 @@ class Task extends Model
     public function latestAsset(): HasOne
     {
         return $this->hasOne(TaskAsset::class)->latestOfMany('version');
+    }
+
+    /** Passo de pipeline que esta tarefa executa (trabalho automático da agência), se houver. */
+    /** @return BelongsTo<\App\Domain\Pipelines\Models\PipelineStep, $this> */
+    public function pipelineStep(): BelongsTo
+    {
+        return $this->belongsTo(\App\Domain\Pipelines\Models\PipelineStep::class);
     }
 
     /** Nome do fluxo (ex.: "Post para redes sociais"), ou null num pedido livre. */

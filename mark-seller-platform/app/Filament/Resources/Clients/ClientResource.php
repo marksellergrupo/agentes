@@ -7,6 +7,7 @@ use App\Domain\Billing\Services\SubscriptionService;
 use App\Domain\Clients\ClientStatus;
 use App\Domain\Clients\CompanyRole;
 use App\Domain\Clients\Models\Client;
+use App\Filament\Concerns\CompanyBriefingFields;
 use App\Filament\Resources\Clients\Pages\ClientSocialAccounts;
 use App\Filament\Resources\Clients\Pages\CreateClient;
 use App\Filament\Resources\Clients\Pages\EditClient;
@@ -65,6 +66,7 @@ class ClientResource extends Resource
                         TextInput::make('phone')->label('Telefone')->tel()->maxLength(30),
                         TextInput::make('email')->label('Email')->email()->maxLength(120),
                     ]),
+                CompanyBriefingFields::section(exigirOferta: false),
                 Section::make('Marca')
                     ->description('Acompanha cada pedido enviado aos agentes para este cliente.')
                     ->schema([

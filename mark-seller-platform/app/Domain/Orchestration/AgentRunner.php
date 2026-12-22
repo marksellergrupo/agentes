@@ -57,7 +57,8 @@ class AgentRunner
             'validacao' => $task->validation,
         ], $task->client?->perfilParaAgentes(), null, $feedback);
 
-        [$text, $run] = $this->runTask($task, $message);
+        // Passos de pipeline não delegam: o pipeline já define quem faz o quê (e o custo fica previsível).
+        [$text, $run] = $this->runTask($task, $message, podeDelegar: $task->pipeline_step_id === null);
 
         return ['text' => $text, 'run' => $run, 'budget' => $this->budget];
     }
