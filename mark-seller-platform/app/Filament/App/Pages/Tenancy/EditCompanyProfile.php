@@ -3,6 +3,7 @@
 namespace App\Filament\App\Pages\Tenancy;
 
 use App\Domain\Clients\Models\Client;
+use App\Filament\Concerns\CompanyBriefingFields;
 use App\Models\User;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -40,6 +41,7 @@ class EditCompanyProfile extends EditTenantProfile
                     TextInput::make('phone')->label('Telefone / WhatsApp')->tel()->maxLength(30),
                     TextInput::make('email')->label('Email da empresa')->email()->maxLength(120)->columnSpanFull(),
                 ]),
+            CompanyBriefingFields::section(),
             Section::make('Para os agentes')
                 ->description('Quanto mais completo, melhor o trabalho dos agentes.')
                 ->schema([

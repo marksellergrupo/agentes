@@ -7,6 +7,8 @@ use App\Domain\Billing\Models\Subscription;
 use App\Domain\Clients\ClientStatus;
 use App\Domain\Clients\CompanyRole;
 use App\Domain\Clients\Scopes\ClientScope;
+use App\Domain\Pipelines\Models\ClientBrief;
+use App\Domain\Pipelines\Models\PipelineRun;
 use App\Domain\Tasks\Models\Task;
 use App\Models\User;
 use Database\Factories\ClientFactory;
@@ -25,7 +27,28 @@ class Client extends Model
     /** @use HasFactory<ClientFactory> */
     use HasFactory, LogsActivity, SoftDeletes;
 
-    protected $fillable = ['name', 'slug', 'sector', 'location', 'nif', 'email', 'phone', 'zernio_profile_id', 'tone_of_voice', 'brand_assets', 'notes', 'status'];
+    protected $fillable = [
+        'name', 'slug', 'sector', 'location', 'nif', 'email', 'phone', 'zernio_profile_id', 'tone_of_voice', 'brand_assets', 'notes', 'status',
+        'website', 'social_links', 'offer', 'target_audience', 'average_ticket', 'main_goal', 'monthly_ad_budget', 'competitors', 'autonomy',
+    ];
+
+    /** Objectivo principal da empresa (briefing). */
+    public const OBJECTIVOS = [
+        'vendas' => 'Vender mais (online ou na loja)',
+        'leads' => 'Gerar contactos de potenciais clientes',
+        'visitas' => 'Trazer clientes à loja física',
+        'reconhecimento' => 'Tornar a marca conhecida',
+        'comunidade' => 'Crescer e envolver a comunidade nas redes',
+    ];
+
+    /** Quanto os agentes avançam sozinhos. Nada tem efeito externo nesta fase em nenhum dos modos. */
+    public const AUTONOMIA = [
+        'automatico' => 'Automático: os agentes avançam sozinhos e eu acompanho',
+        'supervisionado' => 'Supervisionado: aprovo o dossiê e o plano de mídia antes de seguir',
+    ];
+
+    /** Tamanho máximo do dossiê que acompanha cada tarefa (caracteres). */
+    private const MAX_DOSSIE = 8000;
 
     protected static function booted(): void
     {
@@ -55,7 +78,26 @@ class Client extends Model
 
     protected function casts(): array
     {
-        return ['status' => ClientStatus::class];
+        return ['status' => ClientStatus::class, 'monthly_ad_budget' => 'decimal:2'];
+    }
+
+    /** @return HasMany<ClientBrief, $this> */
+    public function briefs(): HasMany
+    {
+        return $this->hasMany(ClientBrief::class)->orderByDesc('version');
+    }
+
+    /** Dossiê em vigor (versão mais recente). */
+    /** @return HasOne<ClientBrief, $this> */
+    public function latestBrief(): HasOne
+    {
+        return $this->hasOne(ClientBrief::class)->latestOfMany('version');
+    }
+
+    /** @return HasMany<PipelineRun, $this> */
+    public function pipelineRuns(): HasMany
+    {
+        return $this->hasMany(PipelineRun::class)->latest('id');
     }
 
     /** @return HasMany<Task, $this> */
@@ -111,6 +153,15 @@ class Client extends Model
             'Sector' => $this->sector,
             'Localização' => $this->location,
             'Contacto' => collect([$this->phone, $this->email])->filter()->implode(' · '),
+            'Site' => $this->website,
+            'Redes sociais' => $this->social_links,
+            'Produtos/serviços' => $this->offer,
+            'Público-alvo (segundo a empresa)' => $this->target_audience,
+            'Ticket médio' => $this->average_ticket,
+            'Objectivo principal' => self::OBJECTIVOS[$this->main_goal] ?? $this->main_goal,
+            'Verba mensal para anúncios' => $this->monthly_ad_budget !== null
+                ? number_format((float) $this->monthly_ad_budget, 0, ',', '.').' Kz' : null,
+            'Concorrentes indicados' => $this->competitors,
             'Tom de voz' => $this->tone_of_voice,
             'Activos de marca' => $this->brand_assets,
             'Notas da equipa' => $this->notes,
@@ -118,6 +169,14 @@ class Client extends Model
             if (filled($valor)) {
                 $linhas[] = "- {$rotulo}: {$valor}";
             }
+        }
+
+        // O que a agência já apurou sobre a empresa (diagnóstico): base comum de todos os agentes.
+        $dossie = ClientBrief::withoutGlobalScopes()->where('client_id', $this->id)->orderByDesc('version')->first();
+        if ($dossie !== null) {
+            $linhas[] = '';
+            $linhas[] = "# Dossiê do cliente (v{$dossie->version}, preparado pela agência)";
+            $linhas[] = Str::limit($dossie->content, self::MAX_DOSSIE);
         }
 
         return implode("\n", $linhas);

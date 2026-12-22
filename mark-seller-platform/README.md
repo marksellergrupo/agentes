@@ -109,6 +109,26 @@ A publicação usa a conta **Zernio** da Mark Seller (`ZERNIO_API_KEY`). Cada em
 
 Para criar um fluxo novo basta acrescentar uma entrada em `config/workflows.php` (sem código).
 
+## Agência automática: onboarding (pipelines)
+
+Quando uma empresa se regista (pacote grátis/experimental) ou quando o pagamento de um pacote é confirmado,
+a agência começa a trabalhar sozinha, uma única vez por empresa. Os passos estão em `config/pipelines.php` (sem código):
+
+```
+01.3 Pesquisa de mercado e nicho ─┐
+05.2 Público-alvo e personas ─────┼─► 04.2 Posicionamento ─► 01.2 Dossiê do cliente ─► 04.3 Plano de marketing ─► 05.1 Plano de mídia
+                                  (em paralelo)                   (ponto de controlo)                              (ponto de controlo)
+```
+
+- **Motor:** [PipelineRunner](app/Domain/Pipelines/PipelineRunner.php). Cada passo é uma tarefa raiz normal (aparece em Pedidos, com custo e auditoria) e corre na fila; o seguinte só começa quando as dependências entregam.
+- **Dossiê do cliente** (`client_briefs`, versionado): a entrega do passo 01.2. Acompanha **todos** os pedidos seguintes da empresa, junto com o perfil.
+- **Autonomia** (`clients.autonomy`): `automatico` segue sozinho; `supervisionado` pára nos pontos de controlo até o administrador da empresa (ou a Mark Seller) aprovar. Pedir alterações refaz só esse passo.
+- **Falhas:** um passo que falha pára o pipeline; "Repetir" na tarefa retoma a partir desse passo.
+- **Custos:** os passos não delegam; não contam para os pedidos do pacote, mas contam para o tecto mensal de custo do pacote. Há ainda um tecto por pipeline (`PIPELINE_MAX_COST_USD`, 8 USD).
+- **Nada tem efeito externo:** o plano de mídia prevê campanhas criadas **pausadas**; activar é sempre decisão da empresa (etapa 3).
+- **Onde ver:** portal → **A sua agência** (progresso, entregas, dossiê, botão "Refazer diagnóstico"); admin → cliente → **Diagnóstico automático**.
+- `PIPELINE_AUTO_ONBOARDING=false` desliga o arranque automático (os testes usam-no).
+
 ## Papéis
 
 | Papel | Pode |

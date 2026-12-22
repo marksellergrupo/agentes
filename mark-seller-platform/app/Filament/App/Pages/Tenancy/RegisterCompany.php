@@ -7,9 +7,12 @@ use App\Domain\Billing\Services\SubscriptionService;
 use App\Domain\Clients\ClientStatus;
 use App\Domain\Clients\CompanyRole;
 use App\Domain\Clients\Models\Client;
+use App\Domain\Pipelines\PipelineRunner;
+use App\Filament\Concerns\CompanyBriefingFields;
 use App\Models\User;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\TextInput;
+use Illuminate\Support\Facades\DB;
 use Filament\Pages\Tenancy\RegisterTenant;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -45,6 +48,7 @@ class RegisterCompany extends RegisterTenant
                     TextInput::make('nif')->label('NIF')->maxLength(30),
                     TextInput::make('phone')->label('Telefone / WhatsApp')->tel()->maxLength(30),
                 ]),
+            CompanyBriefingFields::section(),
             Section::make('Pacote')
                 ->description('Pode mudar de pacote mais tarde na página Assinatura.')
                 ->schema([
@@ -75,6 +79,11 @@ class RegisterCompany extends RegisterTenant
 
         $user->refreshAccess();
         session()->forget('plano_escolhido');
+
+        // A agência começa a trabalhar: diagnóstico do nicho, mercado, público e estratégia.
+        // Com pacote pago ainda por confirmar, começa quando o pagamento for confirmado.
+        // Uma falha aqui nunca impede o registo.
+        DB::afterCommit(fn () => rescue(fn () => app(PipelineRunner::class)->startOnboarding($client->fresh(), $user)));
 
         return $client;
     }

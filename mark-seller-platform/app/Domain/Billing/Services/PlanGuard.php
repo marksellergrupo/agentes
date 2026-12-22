@@ -84,6 +84,7 @@ class PlanGuard
         return Task::withoutGlobalScopes()
             ->where('client_id', $client->id)
             ->whereNull('parent_task_id')
+            ->whereNull('pipeline_step_id') // o trabalho automático da agência não gasta os pedidos do pacote
             ->where('created_at', '>=', now()->startOfMonth())
             ->where('status', '!=', TaskStatus::Falhou)
             ->count();
