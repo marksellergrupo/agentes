@@ -66,6 +66,11 @@
   .ag.on .code { color: rgba(255,255,255,.85); }
   .ag .nm { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ag .tags { display: flex; gap: 4px; flex: none; }
+  .ag.lock { opacity: .45; }
+  figure.arte { margin: 0 0 1.4rem; display: flex; flex-direction: column; gap: .6rem; align-items: flex-start; }
+  figure.arte img { max-width: min(420px, 100%); border-radius: 18px; box-shadow: 0 18px 40px -18px rgba(0,0,0,.45); display: block; }
+  figure.arte figcaption { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+  .ag.lock.on { opacity: 1; }
   .tag { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: rgba(255,255,255,.1); color: #d8cfc8; }
   .tag.star { background: rgba(254,120,3,.2); color: var(--o3); }
   .ag.on .tag, .ag.on .tag.star { background: rgba(255,255,255,.22); color: #fff; }
@@ -292,6 +297,7 @@
       <button data-f="todos" class="on">Todos</button>
       <button data-f="prio">★ Prioritários</button>
       <button data-f="coord">Coordenadores</button>
+      <button data-f="fluxos">⇢ Fluxos</button>
     </div>
     <div class="list" id="lista"></div>
     <div class="sidebar-foot"><span>★ prioritário</span><span>⇉ delega</span><span>🌐 internet</span></div>
@@ -417,7 +423,7 @@ const API = '/api';
 const CORES = { '01': '#ff4502', '02': '#fe5a03', '03': '#fe7803', '04': '#e8590c', '05': '#c2410c', '06': '#f59e0b',
                 '07': '#d9480f', '08': '#9a3412', '09': '#6f655d', '10': '#b45309', '11': '#3a2c22', '12': '#1b120c' };
 const A_CORRER = ['pendente', 'em_execucao'];
-let agentes = [], areas = {}, clientes = [], eu = null, seleccionado = '01.1', aCorrer = false, filtro = 'todos', ultimo = null, sondagem = null;
+let agentes = [], fluxos = [], areas = {}, clientes = [], eu = null, seleccionado = '01.1', aCorrer = false, filtro = 'todos', ultimo = null, sondagem = null;
 
 const EXEMPLOS = {
   markdecor: ['01.1', 'Mark Decor', 'Objectivo: captar empresas interessadas na aplicação de resina epóxi em armazéns e oficinas em Luanda.\nEntrega: plano de campanha, três propostas de anúncios, orientação visual e sequência inicial de atendimento no WhatsApp.\nValidação: direcção da Mark Seller e cliente, antes da publicação.\nPrazo: 1 semana.'],
@@ -478,32 +484,53 @@ async function carregar() {
   try {
     const me = await api('/me'); mostrarUtilizador(me.utilizador);
     const [d, c] = await Promise.all([api('/agentes'), api('/clientes')]);
-    agentes = d.agentes; areas = d.areas; clientes = c.clientes;
+    agentes = d.agentes; areas = d.areas; clientes = c.clientes; fluxos = d.fluxos || [];
     $('#modelo').textContent = d.modelo;
     const local = d.motor === 'claude-code';
-    $('#motor').textContent = local ? 'Teste local · Claude Code' : 'Claude API';
+    $('#motor').textContent = local ? 'Teste local · Claude Code' : 'Motor de IA';
     $('#chip-motor').classList.toggle('local', local);
     desenharClientes(); desenharLista(); seleccionar(seleccionado);
+    if ($('#cliente').value) await recarregarAgentes();
     const id = new URLSearchParams(location.search).get('pedido'); if (id) abrirPedido(id);
   } catch (e) { $('#ficha').innerHTML = `<div class="err" style="width:100%">${esc(e.message)}</div>`; }
 }
 function desenharClientes() {
   const ops = (eu?.pode_pedido_interno ? ['<option value="">Interno (Mark Seller)</option>'] : ['<option value="">— Escolha o cliente —</option>'])
-    .concat(clientes.map((c) => `<option value="${c.id}">${esc(c.nome)}</option>`));
+    .concat(clientes.map((c) => `<option value="${c.id}">${esc(c.nome)}${c.minha_empresa && c.pacote ? ` · pacote ${esc(c.pacote)}` : ''}</option>`));
   $('#cliente').innerHTML = ops.join('');
   if (clientes.length === 1) $('#cliente').value = clientes[0].id;
+}
+
+/* Empresas: o pacote decide que agentes estão disponíveis. A equipa Mark Seller vê todos. */
+async function recarregarAgentes() {
+  const id = $('#cliente').value;
+  try {
+    const d = await api('/agentes' + (id ? `?cliente_id=${encodeURIComponent(id)}` : ''));
+    agentes = d.agentes;
+    if (!String(seleccionado).startsWith('fluxo:') && ag(seleccionado)?.disponivel === false) seleccionado = (agentes.find((a) => a.disponivel !== false) || agentes[0]).id;
+    desenharLista(); seleccionar(seleccionado);
+  } catch (e) { toast(e.message); }
 }
 
 function desenharLista() {
   const q = $('#procurar').value.toLowerCase().trim();
   let html = '', area = null;
+  const fl = fluxos.filter((f) => !q || `${f.nome} ${f.descricao}`.toLowerCase().includes(q));
+  if (fl.length && filtro !== 'prio' && filtro !== 'coord') {
+    html += '<div class="area-h"><i style="background:var(--grad)"></i>Fluxos · agentes em sequência</div>';
+    for (const f of fl) {
+      const id = 'fluxo:' + f.id;
+      html += `<div class="ag ${id === seleccionado ? 'on' : ''}" data-id="${id}"><span class="code">⇢</span><span class="nm">${esc(f.nome)}</span><span class="tags">${f.publica ? '<span class="tag" title="Publica nas redes">📣</span>' : ''}</span></div>`;
+    }
+  }
+  if (filtro === 'fluxos') { $('#lista').innerHTML = html || '<div class="empty" style="color:#7f93b3">Sem fluxos.</div>'; return; }
   for (const a of agentes) {
     if (filtro === 'prio' && !a.prioritario) continue;
     if (filtro === 'coord' && !a.coordena) continue;
     if (q && !`${a.id} ${a.nome} ${a.missao}`.toLowerCase().includes(q)) continue;
     if (a.area !== area) { area = a.area; html += `<div class="area-h"><i style="background:${cor(area)}"></i>${area} · ${esc(areas[area].nome)}</div>`; }
-    const tags = (a.prioritario ? '<span class="tag star">★</span>' : '') + (a.coordena ? '<span class="tag">⇉</span>' : '') + (a.pesquisa_web ? '<span class="tag">🌐</span>' : '');
-    html += `<div class="ag ${a.id === seleccionado ? 'on' : ''}" data-id="${a.id}"><span class="code">${a.id}</span><span class="nm">${esc(curto(a.nome))}</span><span class="tags">${tags}</span></div>`;
+    const tags = (a.disponivel === false ? '<span class="tag" title="Não incluído no pacote">🔒</span>' : '') + (a.prioritario ? '<span class="tag star">★</span>' : '') + (a.coordena ? '<span class="tag">⇉</span>' : '') + (a.pesquisa_web ? '<span class="tag">🌐</span>' : '');
+    html += `<div class="ag ${a.id === seleccionado ? 'on' : ''} ${a.disponivel === false ? 'lock' : ''}" data-id="${a.id}"><span class="code">${a.id}</span><span class="nm">${esc(curto(a.nome))}</span><span class="tags">${tags}</span></div>`;
   }
   $('#lista').innerHTML = html || '<div class="empty" style="color:#7f93b3">Nenhum agente encontrado.</div>';
 }
@@ -514,7 +541,28 @@ function tituloAgente(nome) {
   return m ? `${esc(m[1])}<span class="accent">${esc(m[2])}</span>` : esc(nome);
 }
 
+function seleccionarFluxo(id) {
+  const f = fluxos.find((x) => 'fluxo:' + x.id === id); if (!f) return;
+  seleccionado = id; desenharLista();
+  $('#crumb-area').textContent = `Fluxo · ${f.nome}`;
+  const h = $('#ficha'); setAccent(h, '06');
+  const passos = f.passos.map((p, i) => {
+    const a = ag(p.agente) || { nome: p.agente };
+    return `<span class="badge">${i + 1}. ${esc(p.titulo)} · ${esc(curto(a.nome))}</span>`;
+  }).join(' <b style="color:var(--o2)">→</b> ');
+  h.innerHTML = `
+    <div class="avatar">⇢</div>
+    <div style="flex:1;min-width:0">
+      <div class="eyebrow">Fluxo · os agentes trabalham em sequência</div>
+      <h2>${esc(f.nome)}</h2>
+      <p>${esc(f.descricao)}</p>
+      <div class="sub" style="flex-wrap:wrap;gap:6px">${passos}${f.publica ? ' <b style="color:var(--o2)">→</b> <span class="badge">✓ Aprovar e publicar</span>' : ''}</div>
+    </div>`;
+  $('#sidebar').classList.remove('on');
+}
+
 function seleccionar(id) {
+  if (String(id).startsWith('fluxo:')) return seleccionarFluxo(id);
   const a = ag(id); if (!a) return;
   seleccionado = id; desenharLista();
   $('#crumb-area').textContent = `${areas[a.area].nome} · ${curto(a.nome)}`;
@@ -529,6 +577,7 @@ function seleccionar(id) {
         ${a.prioritario ? '<span class="badge">★ Prioritário</span>' : ''}
         ${a.pesquisa_web ? '<span class="badge">🌐 Pesquisa na internet</span>' : ''}
         <span class="badge">Ficha v${a.versao}</span>
+        ${a.disponivel === false ? `<span class="badge">🔒 Não incluído no seu pacote · disponível em: ${esc(a.nivel_nome || '')}</span>` : ''}
       </div>
       <p>${esc(a.missao)}</p>
       <div class="deliv">${a.entregas.map((e) => `<span>${esc(e)}</span>`).join('')}</div>
@@ -549,7 +598,7 @@ function desenharProgresso(p) {
       <div class="st">${st}</div></div>`;
   }).join('');
   $('#tempo').textContent = duracao(p.duracao_s ?? 0);
-  if (p.estado === 'pendente') $('#prog-titulo').textContent = 'Na fila: à espera do processador (php artisan queue:work)';
+  if (p.estado === 'pendente') $('#prog-titulo').textContent = 'Na fila: o pedido vai começar dentro de instantes…';
   else if (p.estado === 'em_execucao') $('#prog-titulo').textContent = 'Os agentes estão a trabalhar';
 }
 
@@ -586,7 +635,9 @@ async function enviar() {
   if (!cliente && !eu?.pode_pedido_interno) { toast('Escolha o cliente do pedido.'); $('#cliente').focus(); return; }
   try {
     estadoBotao(true);
-    const p = await api('/pedidos', { method: 'POST', body: JSON.stringify({ agente: seleccionado, pedido, cliente_id: cliente ? Number(cliente) : null }) });
+    const fluxo = String(seleccionado).startsWith('fluxo:') ? seleccionado.slice(6) : null;
+    const corpo = fluxo ? { fluxo, pedido } : { agente: seleccionado, pedido };
+    const p = await api('/pedidos', { method: 'POST', body: JSON.stringify({ ...corpo, cliente_id: cliente ? Number(cliente) : null }) });
     history.replaceState(null, '', `?pedido=${p.id}`);
     $('#caixa-progresso').scrollIntoView({ behavior: 'smooth', block: 'start' });
     acompanhar(p.id);
@@ -631,7 +682,10 @@ function mostrarResultado(d) {
     `<div><b>${esc(x.decisao_nome)}</b> por ${esc(x.por)} · ${esc(dataCurta(x.data))}${x.comentario ? ` — ${esc(x.comentario)}` : ''}</div>`).join('');
   $('#aprovacoes').classList.toggle('hidden', !(d.aprovacoes || []).length);
 
-  $('#resposta').innerHTML = d.resposta ? md(d.resposta) : `<div class="empty">${d.erro ? esc(d.erro) : 'Sem entrega.'}</div>`;
+  const arte = d.arte ? `<figure class="arte"><a href="${esc(d.arte.url)}" target="_blank"><img src="${esc(d.arte.url)}" alt="Arte gerada pelos agentes"></a>
+      <figcaption><a class="ibtn" href="${esc(d.arte.descarregar)}">Descarregar arte</a>${d.post ? ` <span class="estado">${esc(d.post.estado_nome)}</span>` : ''}
+      ${d.post && d.estado === 'aprovada' && d.post.estado === 'rascunho' ? ` <a class="ibtn" href="${esc(d.url_admin)}" target="_blank">Publicar nas redes ↗</a>` : ''}</figcaption></figure>` : '';
+  $('#resposta').innerHTML = arte + (d.resposta ? md(d.resposta) : `<div class="empty">${d.erro ? esc(d.erro) : 'Sem entrega.'}</div>`);
   $('#n-deleg').textContent = dl.length;
   $('#delegacoes').innerHTML = dl.length ? dl.map((x) => {
     const s = ag(x.para) || { nome: x.para, area: x.para.slice(0, 2) };
@@ -716,6 +770,7 @@ function markdownCompleto() {
 }
 
 /* ───────── eventos ───────── */
+$('#cliente').addEventListener('change', recarregarAgentes);
 $('#lista').addEventListener('click', (e) => { const el = e.target.closest('.ag'); if (el) seleccionar(el.dataset.id); });
 $('#procurar').addEventListener('input', desenharLista);
 document.querySelectorAll('.filters button').forEach((b) => b.addEventListener('click', () => {

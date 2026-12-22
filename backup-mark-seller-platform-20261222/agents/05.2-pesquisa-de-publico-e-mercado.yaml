@@ -1,0 +1,29 @@
+# Ficha do agente 05.2 Agente de Pesquisa de Público e Mercado.
+# Editar aqui e correr `php artisan agents:sync`: cada alteração cria uma nova versão.
+code: '05.2'
+slug: pesquisa-de-publico-e-mercado
+name: 'Agente de Pesquisa de Público e Mercado'
+area: '05'
+phase: 4
+priority: false
+active: true
+model: ~
+mission: 'Identificar quem alcançar e o que pode motivar a resposta.'
+responsibilities:
+  - 'Estudar perfis, necessidades, sectores e concorrentes'
+  - 'Sugerir públicos e ângulos de comunicação'
+deliverables:
+  - 'Perfis de público'
+  - 'Hipóteses para teste'
+collaborators:
+  - '05.1'
+  - '01.3'
+  - '04.5'
+coordinates: ~
+tools:
+  - web_search
+instructions: []
+limits: []
+output_format: ~
+output_schema: ~
+requires_approval: true

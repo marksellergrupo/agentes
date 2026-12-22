@@ -29,8 +29,8 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['email' => 'Email ou palavra-passe incorrectos.']);
         }
 
-        if (! $user->isStaff()) {
-            throw ValidationException::withMessages(['email' => 'Este utilizador não tem acesso à plataforma de agentes.']);
+        if (! $user->isStaff() && $user->companies()->withoutGlobalScopes()->doesntExist()) {
+            throw ValidationException::withMessages(['email' => 'Esta conta ainda não tem empresa. Entre em '.url('/app').' para criar a sua empresa.']);
         }
 
         $token = $user->createToken($dados['dispositivo'] ?? 'pagina-agentes')->plainTextToken;
@@ -54,15 +54,23 @@ class AuthController extends Controller
     private function perfil(User $user): array
     {
         $papel = $user->getRoleNames()->first();
+        $empresas = $user->companies()->withoutGlobalScopes()->orderBy('name')->get();
 
         return [
             'id' => $user->id,
             'nome' => $user->name,
             'email' => $user->email,
-            'papel' => $papel,
-            'papel_nome' => Role::tryFrom((string) $papel)?->label(),
+            'papel' => $papel ?? ($empresas->isNotEmpty() ? 'empresa' : null),
+            'papel_nome' => Role::tryFrom((string) $papel)?->label() ?? $user->roleIn($empresas->first()?->id)?->getLabel(),
+            'equipa_mark_seller' => $user->isStaff(),
             'pode_aprovar' => $user->canApprove(),
             'pode_pedido_interno' => $user->isDireccao(),
+            'empresas' => $empresas->map(fn ($c) => [
+                'id' => $c->id,
+                'nome' => $c->name,
+                'papel' => $c->pivot->role,
+                'portal' => url("/app/{$c->slug}"),
+            ])->values(),
         ];
     }
 }

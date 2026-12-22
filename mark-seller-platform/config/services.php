@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // Publicação nas redes sociais (fluxos de posts). Chave: painel do Zernio > API keys.
+    'zernio' => [
+        'key' => env('ZERNIO_API_KEY', ''),
+        'url' => env('ZERNIO_API_URL', 'https://zernio.com/api/v1'),
+        'timezone' => env('ZERNIO_TIMEZONE', 'Africa/Luanda'),
+    ],
+
 ];

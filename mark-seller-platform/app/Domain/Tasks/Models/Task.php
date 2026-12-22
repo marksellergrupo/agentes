@@ -7,6 +7,8 @@ use App\Domain\Approvals\Models\Approval;
 use App\Domain\Clients\Models\Client;
 use App\Domain\Clients\Scopes\ClientScope;
 use App\Domain\Tasks\Enums\TaskStatus;
+use App\Domain\Workflows\Models\SocialPost;
+use App\Domain\Workflows\Models\TaskAsset;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -25,7 +27,7 @@ class Task extends Model
     use LogsActivity;
 
     protected $fillable = [
-        'client_id', 'parent_task_id', 'root_task_id', 'agent_id', 'requested_by', 'level',
+        'client_id', 'parent_task_id', 'root_task_id', 'agent_id', 'workflow', 'requested_by', 'level',
         'title', 'objective', 'context', 'collaborators', 'expected_deliverable', 'due', 'due_date', 'validation',
         'status', 'error', 'api_calls', 'input_tokens', 'output_tokens', 'cost_usd', 'started_at', 'finished_at',
     ];
@@ -131,6 +133,30 @@ class Task extends Model
     public function approvals(): HasMany
     {
         return $this->hasMany(Approval::class)->latest()->latest('id');
+    }
+
+    /** @return HasOne<SocialPost, $this> */
+    public function socialPost(): HasOne
+    {
+        return $this->hasOne(SocialPost::class);
+    }
+
+    /** @return HasMany<TaskAsset, $this> */
+    public function assets(): HasMany
+    {
+        return $this->hasMany(TaskAsset::class)->orderByDesc('version');
+    }
+
+    /** @return HasOne<TaskAsset, $this> */
+    public function latestAsset(): HasOne
+    {
+        return $this->hasOne(TaskAsset::class)->latestOfMany('version');
+    }
+
+    /** Nome do fluxo (ex.: "Post para redes sociais"), ou null num pedido livre. */
+    public function workflowName(): ?string
+    {
+        return config("workflows.{$this->workflow}.nome");
     }
 
     public function getActivitylogOptions(): LogOptions

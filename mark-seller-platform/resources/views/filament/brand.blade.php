@@ -109,4 +109,11 @@
     }
     .fi-simple-main { position: relative; z-index: 1; border-radius: var(--ms-r) !important; box-shadow: 0 40px 100px rgba(80,20,0,.35) !important; }
     .dark .fi-simple-main { background: var(--ms-ink-2) !important; }
+
+    /* ---------- portal das empresas: nome da empresa na barra lateral escura ---------- */
+    .fi-sidebar .fi-tenant-menu-trigger { color: #f6efe9; border-radius: 16px; }
+    .fi-sidebar .fi-tenant-menu-trigger:hover { background: rgba(255,255,255,.07); }
+    .fi-sidebar .fi-tenant-menu-trigger-tenant-name { color: #fff !important; font-family: var(--ms-head); font-weight: 500; }
+    .fi-sidebar .fi-tenant-menu-trigger-current-tenant-label { color: #a39a92 !important; }
+    .fi-sidebar .fi-tenant-menu-trigger .fi-icon { color: #a39a92; }
 </style>

@@ -8,6 +8,7 @@ use App\Domain\Tasks\Enums\TaskStatus;
 use App\Domain\Tasks\Events\DeliverableReady;
 use App\Domain\Tasks\Models\Deliverable;
 use App\Domain\Tasks\Models\Task;
+use App\Domain\Workflows\WorkflowRunner;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Str;
@@ -32,7 +33,7 @@ class RunAgentTask implements ShouldQueue
         $this->timeout = (int) config('agents.job_timeout', 1800);
     }
 
-    public function handle(AgentRunner $runner): void
+    public function handle(AgentRunner $runner, WorkflowRunner $fluxos): void
     {
         $task = Task::withoutGlobalScopes()->with(['agent', 'client'])->findOrFail($this->taskId);
 
@@ -43,7 +44,10 @@ class RunAgentTask implements ShouldQueue
         $task->transitionTo(TaskStatus::EmExecucao, ['started_at' => now(), 'error' => null]);
 
         try {
-            $resultado = $runner->run($task, $this->feedback);
+            // Fluxo (agentes em sequência) ou pedido livre (o agente responsável decide e delega).
+            $resultado = $task->workflow
+                ? $fluxos->run($task, $this->feedback)
+                : $runner->run($task, $this->feedback);
         } catch (Throwable $e) {
             $task->refresh()->transitionTo(TaskStatus::Falhou, [
                 'error' => Str::limit($e->getMessage(), 2000),

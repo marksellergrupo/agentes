@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use App\Domain\Agents\Services\AgentSynchronizer;
+use App\Domain\Billing\Models\Plan;
+use App\Domain\Billing\Services\SubscriptionService;
 use App\Domain\Clients\ClientStatus;
 use App\Domain\Clients\Models\Client;
 use App\Domain\Clients\Role;
@@ -18,6 +20,9 @@ class DatabaseSeeder extends Seeder
         foreach (Role::cases() as $role) {
             SpatieRole::findOrCreate($role->value, 'web');
         }
+
+        // Pacotes vendidos às empresas.
+        $this->call(PlansSeeder::class);
 
         // Fichas dos 51 agentes (agents/*.yaml).
         app(AgentSynchronizer::class)->sync(config('agents.path'));
@@ -43,5 +48,11 @@ class DatabaseSeeder extends Seeder
             'notes' => 'Cliente de exemplo para testes da plataforma.',
             'status' => ClientStatus::Activo,
         ]);
+
+        // Empresas criadas antes dos pacotes (ex.: Mark Decor) ficam com o pacote Agência activo por um ano.
+        $agencia = Plan::where('slug', 'agencia')->first();
+        foreach (Client::withoutGlobalScopes()->doesntHave('subscription')->get() as $empresa) {
+            app(SubscriptionService::class)->activate($empresa, $agencia, 365);
+        }
     }
 }

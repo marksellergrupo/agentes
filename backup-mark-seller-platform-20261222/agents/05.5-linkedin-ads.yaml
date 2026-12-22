@@ -1,0 +1,28 @@
+# Ficha do agente 05.5 Agente de LinkedIn Ads.
+# Editar aqui e correr `php artisan agents:sync`: cada alteração cria uma nova versão.
+code: '05.5'
+slug: linkedin-ads
+name: 'Agente de LinkedIn Ads'
+area: '05'
+phase: 3
+priority: false
+active: true
+model: ~
+mission: 'Apoiar campanhas para empresas e profissionais.'
+responsibilities:
+  - 'Identificar sectores e perfis profissionais'
+  - 'Sugerir mensagens'
+  - 'Organizar campanhas B2B'
+deliverables:
+  - 'Plano B2B'
+  - 'Sugestões de anúncios'
+collaborators:
+  - '05.1'
+  - '02.2'
+coordinates: ~
+tools: []
+instructions: []
+limits: []
+output_format: ~
+output_schema: ~
+requires_approval: true

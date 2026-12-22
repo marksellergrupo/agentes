@@ -6,10 +6,12 @@ use App\Domain\Agents\Models\Agent;
 use App\Domain\Approvals\Actions\DecideDeliverable;
 use App\Domain\Approvals\ApprovalDecision;
 use App\Domain\Approvals\Models\Approval;
+use App\Domain\Billing\PlanLimitException;
 use App\Domain\Tasks\Actions\CreateTask;
 use App\Domain\Tasks\Actions\RetryTask;
 use App\Domain\Tasks\Enums\TaskStatus;
 use App\Domain\Tasks\Models\Task;
+use App\Filament\App\Resources\Tasks\TaskResource as PortalTaskResource;
 use App\Filament\Resources\Tasks\TaskResource;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
@@ -54,7 +56,8 @@ class TaskController extends Controller
     public function store(Request $request, CreateTask $criar): JsonResponse
     {
         $dados = $request->validate([
-            'agente' => ['required', 'string', Rule::exists('agents', 'code')->where('active', true)],
+            'agente' => ['required_without:fluxo', 'nullable', 'string', Rule::exists('agents', 'code')->where('active', true)],
+            'fluxo' => ['nullable', 'string', Rule::in(array_keys(config('workflows', [])))],
             'pedido' => ['required', 'string', 'max:20000'],
             'cliente_id' => ['nullable', 'integer'],
             'titulo' => ['nullable', 'string', 'max:120'],
@@ -66,14 +69,20 @@ class TaskController extends Controller
 
         $primeiraLinha = trim(strtok($dados['pedido'], "\n") ?: $dados['pedido']);
 
-        $task = $criar->handle($request->user(), [
-            'client_id' => $dados['cliente_id'] ?? null,
-            'agent_id' => Agent::where('code', $dados['agente'])->value('id'),
-            'title' => $dados['titulo'] ?? Str::limit($primeiraLinha, 117),
-            'objective' => $dados['pedido'],
-            'expected_deliverable' => $dados['entrega'] ?? null,
-            'due' => $dados['prazo'] ?? null,
-        ]);
+        try {
+            $task = $criar->handle($request->user(), [
+                'client_id' => $dados['cliente_id'] ?? null,
+                'agent_id' => filled($dados['agente'] ?? null) ? Agent::where('code', $dados['agente'])->value('id') : null,
+                'workflow' => $dados['fluxo'] ?? null,
+                'title' => $dados['titulo'] ?? Str::limit($primeiraLinha, 117),
+                'objective' => $dados['pedido'],
+                'expected_deliverable' => $dados['entrega'] ?? null,
+                'due' => $dados['prazo'] ?? null,
+            ]);
+        } catch (PlanLimitException $e) {
+            // Limite do pacote da empresa: a página mostra a mensagem tal como está.
+            return response()->json(['message' => $e->getMessage(), 'limite_pacote' => true], 422);
+        }
 
         return response()->json($this->detalhe($task->refresh()), 201);
     }
@@ -109,6 +118,18 @@ class TaskController extends Controller
     }
 
     /** @return array<string, mixed> */
+    /** Equipa Mark Seller abre o pedido no /admin; as empresas no seu portal /app/{empresa}. */
+    private function urlPainel(Task $t): string
+    {
+        $user = request()->user();
+
+        if ($user?->isStaff() || $t->client_id === null) {
+            return TaskResource::getUrl('view', ['record' => $t], panel: 'admin');
+        }
+
+        return PortalTaskResource::getUrl('view', ['record' => $t], panel: 'app', tenant: $t->client()->withoutGlobalScopes()->first());
+    }
+
     private function detalhe(Task $t): array
     {
         $t->loadMissing(['agent', 'client', 'latestDeliverable', 'approvals.approver']);
@@ -133,6 +154,17 @@ class TaskController extends Controller
             'agente' => $t->agent->code,
             'nome' => $t->agent->name,
             'titulo' => $t->title,
+            'fluxo' => $t->workflow,
+            'fluxo_nome' => $t->workflowName(),
+            'arte' => $t->latestAsset ? ['url' => $t->latestAsset->url(), 'descarregar' => $t->latestAsset->url(download: true)] : null,
+            'post' => $t->socialPost ? [
+                'texto' => $t->socialPost->fullText(),
+                'redes' => $t->socialPost->platforms,
+                'horario' => $t->socialPost->suggested_time,
+                'estado' => $t->socialPost->status->value,
+                'estado_nome' => $t->socialPost->status->getLabel(),
+                'erro' => $t->socialPost->error,
+            ] : null,
             'pedido' => $t->objective,
             'cliente' => $t->client ? ['id' => $t->client->id, 'nome' => $t->client->name] : null,
             'estado' => $t->status->value,
@@ -174,7 +206,7 @@ class TaskController extends Controller
                 'comentario' => $a->comment,
                 'data' => $a->created_at?->toIso8601String(),
             ])->values(),
-            'url_admin' => TaskResource::getUrl('view', ['record' => $t], panel: 'admin'),
+            'url_admin' => $this->urlPainel($t),
         ];
     }
 }

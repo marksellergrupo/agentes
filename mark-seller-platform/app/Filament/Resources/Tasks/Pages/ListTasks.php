@@ -32,15 +32,15 @@ class ListTasks extends ListRecords
             'todos' => Tab::make('Todos'),
             'aprovacao' => Tab::make('Aguardam aprovação')
                 ->badge($contar($aprovacao))->badgeColor('warning')
-                ->modifyQueryUsing(fn (Builder $q) => $q->whereIn('status', $aprovacao)),
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereIn('status', $aprovacao)),
             'curso' => Tab::make('Em curso')
                 ->badge($contar($curso))->badgeColor('info')
-                ->modifyQueryUsing(fn (Builder $q) => $q->whereIn('status', $curso)),
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereIn('status', $curso)),
             'aprovados' => Tab::make('Aprovados')
-                ->modifyQueryUsing(fn (Builder $q) => $q->where('status', TaskStatus::Aprovada)),
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('status', TaskStatus::Aprovada)),
             'problemas' => Tab::make('Falhados / rejeitados')
                 ->badge($contar($problemas))->badgeColor('danger')
-                ->modifyQueryUsing(fn (Builder $q) => $q->whereIn('status', $problemas)),
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereIn('status', $problemas)),
         ];
     }
 }

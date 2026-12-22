@@ -11,14 +11,17 @@ use App\Filament\Resources\Tasks\Pages\ViewTask;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -73,6 +76,14 @@ class TaskResource extends Resource
                     ->description('Entra pelo agente escolhido (por omissão o Director-Geral, que distribui pelas áreas). Nada sai para o exterior: a entrega fica para validação.')
                     ->columns(2)
                     ->schema([
+                        Radio::make('workflow')
+                            ->label('Tipo de pedido')
+                            ->options(fn () => self::workflowOptions())
+                            ->descriptions(fn () => self::workflowDescriptions())
+                            ->default('livre')
+                            ->live()
+                            ->required()
+                            ->columnSpanFull(),
                         Select::make('client_id')
                             ->label('Cliente')
                             ->relationship('client', 'name')
@@ -85,7 +96,8 @@ class TaskResource extends Resource
                             ->options(fn () => self::agentOptions())
                             ->default(fn () => Agent::where('code', '01.1')->value('id'))
                             ->searchable()
-                            ->required(),
+                            ->visible(fn (Get $get) => self::isPedidoLivre($get('workflow')))
+                            ->required(fn (Get $get) => self::isPedidoLivre($get('workflow'))),
                         TextInput::make('title')
                             ->label('Título')
                             ->placeholder('Ex.: Campanha de captação para armazéns')
@@ -129,10 +141,30 @@ class TaskResource extends Resource
                     ->columnSpan(2)
                     ->poll(fn (Task $record) => in_array($record->status, [TaskStatus::Pendente, TaskStatus::EmExecucao], true) ? '5s' : null)
                     ->schema([
+                        ImageEntry::make('arte')
+                            ->label(fn (Task $record) => $record->socialPost ? 'Arte do post' : 'Arte')
+                            ->state(fn (Task $record) => $record->latestAsset?->url())
+                            ->checkFileExistence(false)
+                            ->imageHeight(440)
+                            ->extraImgAttributes(['style' => 'border-radius:18px;box-shadow:0 18px 40px -18px rgba(0,0,0,.45)', 'alt' => 'Arte gerada pelos agentes'])
+                            ->url(fn (Task $record) => $record->latestAsset?->url(), shouldOpenInNewTab: true)
+                            ->visible(fn (Task $record) => $record->latestAsset !== null),
+                        TextEntry::make('estado_post')
+                            ->label('Redes sociais')
+                            ->badge()
+                            ->state(fn (Task $record) => $record->socialPost?->status)
+                            ->helperText(fn (Task $record) => match (true) {
+                                $record->socialPost?->error !== null => $record->socialPost->error,
+                                $record->socialPost?->scheduled_for !== null => 'Agendado para '.$record->socialPost->scheduled_for->format('d/m/Y H:i'),
+                                $record->socialPost?->published_at !== null => 'Publicado em '.$record->socialPost->published_at->format('d/m/Y H:i')
+                                    .($record->socialPost->publisher ? ' por '.$record->socialPost->publisher->name : ''),
+                                default => 'Depois de aprovar, use o botão Publicar.',
+                            })
+                            ->visible(fn (Task $record) => $record->socialPost !== null),
                         TextEntry::make('estado_execucao')
                             ->hiddenLabel()
                             ->state(fn (Task $record) => match ($record->status) {
-                                TaskStatus::Pendente => 'Na fila. O pedido começa assim que o processador da fila estiver activo (php artisan queue:work).',
+                                TaskStatus::Pendente => 'Na fila: o pedido vai começar dentro de instantes.',
                                 TaskStatus::EmExecucao => 'Os agentes estão a trabalhar. Um pedido ao Director-Geral pode demorar alguns minutos; esta página actualiza sozinha.',
                                 default => null,
                             })
@@ -160,6 +192,9 @@ class TaskResource extends Resource
                             ->poll(fn (Task $record) => in_array($record->status, [TaskStatus::Pendente, TaskStatus::EmExecucao], true) ? '5s' : null)
                             ->schema([
                                 TextEntry::make('status')->label('Estado')->badge(),
+                                TextEntry::make('workflow')->label('Fluxo')
+                                    ->formatStateUsing(fn (Task $record) => $record->workflowName())
+                                    ->visible(fn (Task $record) => filled($record->workflow)),
                                 TextEntry::make('client.name')->label('Cliente')->placeholder('Interno (Mark Seller)'),
                                 TextEntry::make('agent.name')->label('Responsável')
                                     ->formatStateUsing(fn (Task $record) => $record->agent->label()),
@@ -179,8 +214,10 @@ class TaskResource extends Resource
                                 TextEntry::make('validation')->label('Validação')->placeholder('-'),
                             ]),
                     ]),
-                Section::make('Delegações')
-                    ->description('Subtarefas distribuídas pelo coordenador, com a entrega de cada agente.')
+                Section::make(fn (Task $record) => $record->workflow ? 'Passos do fluxo' : 'Delegações')
+                    ->description(fn (Task $record) => $record->workflow
+                        ? 'Cada agente trabalhou a partir do que os anteriores entregaram.'
+                        : 'Subtarefas distribuídas pelo coordenador, com a entrega de cada agente.')
                     ->columnSpanFull()
                     ->collapsible()
                     ->visible(fn (Task $record) => $record->descendants()->exists())
@@ -247,6 +284,28 @@ class TaskResource extends Resource
             ->recordActions([
                 ViewAction::make(),
             ]);
+    }
+
+    /** @return array<string, string> */
+    public static function workflowOptions(): array
+    {
+        return ['livre' => 'Pedido livre: o agente escolhido decide e distribui o trabalho']
+            + collect(config('workflows', []))->map(fn (array $f) => 'Fluxo: '.$f['nome'])->all();
+    }
+
+    /** @return array<string, string> */
+    public static function workflowDescriptions(): array
+    {
+        return collect(config('workflows', []))->map(function (array $f) {
+            $passos = collect($f['passos'])->map(fn (array $p) => $p['titulo'].' ('.Agent::where('code', $p['agente'])->value('name').')')->implode(' → ');
+
+            return $f['descricao'].' Passos: '.$passos.'.';
+        })->all();
+    }
+
+    public static function isPedidoLivre(?string $workflow): bool
+    {
+        return blank($workflow) || $workflow === 'livre';
     }
 
     /** @return array<int, string> */

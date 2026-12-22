@@ -56,7 +56,7 @@ it('um gestor não abre pedidos nem clientes de outros, nem a gestão de utiliza
 });
 
 it('um utilizador sem papel de equipa não entra no painel', function () {
-    $this->actingAs(utilizador(Role::Cliente));
+    $this->actingAs(pessoaDaEmpresa($this->a, App\Domain\Clients\CompanyRole::Administrador));
 
     $this->get('/admin')->assertForbidden();
 });

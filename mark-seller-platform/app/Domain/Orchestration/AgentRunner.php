@@ -62,15 +62,76 @@ class AgentRunner
         return ['text' => $text, 'run' => $run, 'budget' => $this->budget];
     }
 
+    /** Começa um pedido novo: limpa a cache das fichas e o orçamento de tokens. */
+    public function begin(): TokenBudget
+    {
+        $this->registry->forget();
+
+        return $this->budget = TokenBudget::fromConfig();
+    }
+
+    public function budget(): TokenBudget
+    {
+        return $this->budget;
+    }
+
+    /**
+     * Passo de um fluxo: corre um agente como subtarefa do pedido, sem delegar,
+     * e devolve a entrega. Usado pelos fluxos (ex.: Design -> Copy -> Redes sociais).
+     *
+     * @param  array{objectivo: string, contexto?: ?string, entrega?: ?string, prazo?: ?string}  $campos
+     * @return array{0: string, 1: Task}
+     */
+    public function runStep(Task $parent, string $code, array $campos, ?string $feedback = null): array
+    {
+        $child = Task::create([
+            'client_id' => $parent->client_id,
+            'parent_task_id' => $parent->id,
+            'root_task_id' => $parent->root_task_id ?? $parent->id,
+            'agent_id' => $this->registry->agent($code)->id,
+            'requested_by' => $parent->requested_by,
+            'level' => $parent->level + 1,
+            'title' => Str::limit($campos['objectivo'], 120),
+            'objective' => $campos['objectivo'],
+            'context' => $campos['contexto'] ?? null,
+            'expected_deliverable' => $campos['entrega'] ?? null,
+            'due' => $campos['prazo'] ?? null,
+            'validation' => 'Fluxo: '.$parent->workflow,
+            'status' => TaskStatus::Pendente,
+        ]);
+        $child->setRelation('client', $parent->client);
+        $child->transitionTo(TaskStatus::EmExecucao, ['started_at' => now()]);
+
+        $message = $this->prompts->taskMessage($campos, $parent->client?->perfilParaAgentes(), null, $feedback);
+
+        try {
+            [$entrega, $run] = $this->runTask($child, $message, podeDelegar: false);
+        } catch (Throwable $e) {
+            $child->transitionTo(TaskStatus::Falhou, ['error' => Str::limit($e->getMessage(), 2000), 'finished_at' => now()]);
+
+            throw $e;
+        }
+
+        Deliverable::create([
+            'task_id' => $child->id,
+            'task_run_id' => $run->id,
+            'content' => $entrega,
+            'status' => DeliverableStatus::Interno,
+        ]);
+        $child->transitionTo(TaskStatus::Concluida, ['finished_at' => now()]);
+
+        return [$entrega, $child];
+    }
+
     /** @return array{0: string, 1: TaskRun} */
-    private function runTask(Task $task, string $message): array
+    private function runTask(Task $task, string $message, bool $podeDelegar = true): array
     {
         $code = $task->agent->code;
         $agent = $this->registry->agent($code);
         $version = $agent->currentVersion;
         $level = $task->level;
 
-        $subordinates = $level < config('agents.max_depth') ? $this->registry->subordinates($code) : [];
+        $subordinates = $podeDelegar && $level < config('agents.max_depth') ? $this->registry->subordinates($code) : [];
         $canDelegate = $subordinates !== [];
 
         $tools = [];
@@ -87,6 +148,10 @@ class AgentRunner
         }
 
         $model = $version->model ?? config('agents.model');
+        // As fichas podem indicar um modelo Claude; o motor Gemini usa sempre um modelo Gemini.
+        if ($this->llm->engine() === 'gemini' && ! str_starts_with($model, 'gemini')) {
+            $model = config('agents.gemini_model');
+        }
         $effort = $canDelegate ? config('agents.effort_coordinator') : config('agents.effort_specialist');
         $system = $this->prompts->system($code, $canDelegate);
         $messages = [['role' => 'user', 'content' => $message]];

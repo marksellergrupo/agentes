@@ -16,7 +16,7 @@ beforeEach(function () {
     $this->b = Client::factory()->create(['name' => 'Cliente B']);
     $this->direccao = utilizador(Role::Direccao);
     $this->gestorA = utilizador(Role::GestorConta, $this->a);
-    $this->operadorA = utilizador(Role::Operador, $this->a);
+    $this->operadorA = pessoaDaEmpresa(comPacote($this->a));
 
     $this->tarefaA = app(CreateTask::class)->handle($this->direccao, ['client_id' => $this->a->id, 'objective' => 'A']);
     $this->tarefaB = app(CreateTask::class)->handle($this->direccao, ['client_id' => $this->b->id, 'objective' => 'B']);

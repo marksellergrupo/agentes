@@ -1,0 +1,28 @@
+# Ficha do agente 08.3 Agente de Orçamentos e Rentabilidade.
+# Editar aqui e correr `php artisan agents:sync`: cada alteração cria uma nova versão.
+code: '08.3'
+slug: orcamentos-e-rentabilidade
+name: 'Agente de Orçamentos e Rentabilidade'
+area: '08'
+phase: 4
+priority: false
+active: true
+model: ~
+mission: 'Apoiar preços e avaliação financeira dos projectos.'
+responsibilities:
+  - 'Organizar custos de equipa, produção e fornecedores'
+  - 'Comparar orçamento com custos realizados'
+deliverables:
+  - 'Orçamento interno'
+  - 'Análise de rentabilidade'
+collaborators:
+  - '08.1'
+  - '02.5'
+  - '02.1'
+coordinates: ~
+tools: []
+instructions: []
+limits: []
+output_format: ~
+output_schema: ~
+requires_approval: true

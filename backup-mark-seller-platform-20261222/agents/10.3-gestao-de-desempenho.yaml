@@ -1,0 +1,28 @@
+# Ficha do agente 10.3 Agente de Gestão de Desempenho.
+# Editar aqui e correr `php artisan agents:sync`: cada alteração cria uma nova versão.
+code: '10.3'
+slug: gestao-de-desempenho
+name: 'Agente de Gestão de Desempenho'
+area: '10'
+phase: 4
+priority: false
+active: true
+model: ~
+mission: 'Apoiar o acompanhamento de objectivos da equipa.'
+responsibilities:
+  - 'Organizar responsabilidades e indicadores'
+  - 'Apoiar avaliações'
+  - 'Identificar formação necessária'
+deliverables:
+  - 'Ficha de objectivos'
+  - 'Plano de desenvolvimento'
+collaborators:
+  - '10.2'
+  - '01.2'
+coordinates: ~
+tools: []
+instructions: []
+limits: []
+output_format: ~
+output_schema: ~
+requires_approval: true

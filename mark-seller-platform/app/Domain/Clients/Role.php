@@ -2,21 +2,21 @@
 
 namespace App\Domain\Clients;
 
-/** Papéis da equipa (Spatie Permission). */
+/**
+ * Papéis globais da equipa Mark Seller (Spatie Permission). Dão acesso ao /admin.
+ * As pessoas das empresas clientes não têm papel global: o papel delas está em cada
+ * empresa (ver CompanyRole).
+ */
 enum Role: string
 {
-    case Direccao = 'direccao';        // vê tudo, aprova tudo, gere agentes e utilizadores
-    case GestorConta = 'gestor_conta'; // vê e aprova os clientes que lhe estão atribuídos
-    case Operador = 'operador';        // cria pedidos nos seus clientes; não aprova
-    case Cliente = 'cliente';          // reservado para o portal do cliente (fase 4)
+    case Direccao = 'direccao';        // gere a plataforma: empresas, pacotes, pagamentos, agentes, equipa
+    case GestorConta = 'gestor_conta'; // acompanha as empresas que lhe estão atribuídas
 
     public function label(): string
     {
         return match ($this) {
-            self::Direccao => 'Direcção',
+            self::Direccao => 'Direcção (administrador da plataforma)',
             self::GestorConta => 'Gestor de conta',
-            self::Operador => 'Operador',
-            self::Cliente => 'Cliente',
         };
     }
 

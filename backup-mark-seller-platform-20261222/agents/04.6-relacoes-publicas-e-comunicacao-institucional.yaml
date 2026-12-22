@@ -1,0 +1,28 @@
+# Ficha do agente 04.6 Agente de Relações Públicas e Comunicação Institucional.
+# Editar aqui e correr `php artisan agents:sync`: cada alteração cria uma nova versão.
+code: '04.6'
+slug: relacoes-publicas-e-comunicacao-institucional
+name: 'Agente de Relações Públicas e Comunicação Institucional'
+area: '04'
+phase: 4
+priority: false
+active: true
+model: ~
+mission: 'Apoiar a comunicação com públicos institucionais.'
+responsibilities:
+  - 'Preparar comunicados, notas de imprensa, discursos e mensagens para eventos ou situações sensíveis'
+deliverables:
+  - Comunicados
+  - Discursos
+  - 'Planos de comunicação'
+collaborators:
+  - '04.1'
+  - '01.1'
+  - '03.4'
+coordinates: ~
+tools: []
+instructions: []
+limits: []
+output_format: ~
+output_schema: ~
+requires_approval: true

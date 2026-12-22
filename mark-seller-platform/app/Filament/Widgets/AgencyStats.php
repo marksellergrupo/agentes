@@ -34,7 +34,11 @@ class AgencyStats extends StatsOverviewWidget
                 ->url(TaskResource::getUrl('index', ['tab' => 'curso'])),
             Stat::make('Aprovados este mês', $aprovadosMes)->color('success'),
             Stat::make('Custo estimado este mês', '$ '.number_format($custoMes, 2))
-                ->description('Claude API (motor '.config('agents.engine').')'),
+                ->description(match (config('agents.engine')) {
+                    'gemini' => 'Gemini API ('.config('agents.model').')',
+                    'claude-code' => 'Teste local (sessão Claude, sem custo de API)',
+                    default => 'Claude API ('.config('agents.model').')',
+                }),
         ];
     }
 }

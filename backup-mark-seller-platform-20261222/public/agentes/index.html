@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mark Seller · Agentes de IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Inter:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap">
+<link rel="icon" href="/img/mark-seller.webp">
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+<style>
+  /* =====================================================================
+     MARK SELLER · Agentes — mesmo sistema visual de marksellerangola.com
+     Títulos: Poppins · Acento: Cormorant Garamond itálico · Texto: Inter
+     Laranjas #ff4502 #fe5a03 #fe7803 · Brancos #fff #f2f1ec · Tinta #1b120c
+     ===================================================================== */
+  :root {
+    --o1: #ff4502; --o2: #fe5a03; --o3: #fe7803; --white: #fff; --cream: #f2f1ec;
+    --ink: #1b120c; --ink-2: #3a2c22; --muted: #6f655d; --mute-2: #a39a92;
+    --line: rgba(27,18,12,.1); --line-2: rgba(27,18,12,.06);
+    --grad: linear-gradient(135deg, #ff4502 0%, #fe5a03 52%, #fe7803 100%);
+    --head: "Poppins", system-ui, sans-serif; --serif: "Cormorant Garamond", Georgia, serif; --body: "Inter", system-ui, sans-serif;
+    --ease: cubic-bezier(.22,1,.36,1); --r: 28px;
+    --ok: #15803d; --ok-bg: #e9f6ee; --err: #c2261d; --err-bg: #fdeeec; --warn: #9a4a00; --warn-bg: #fff1e6;
+    --shadow: 0 16px 50px rgba(27,18,12,.08);
+    --sidebar: 300px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; font-family: var(--body); color: var(--ink); background: var(--cream); -webkit-font-smoothing: antialiased; line-height: 1.6; }
+  button { font: inherit; cursor: pointer; color: inherit; }
+  a { color: inherit; }
+  ::selection { background: var(--o2); color: #fff; }
+
+  /* ---------- layout ---------- */
+  .app { display: grid; grid-template-columns: var(--sidebar) 1fr; height: 100vh; }
+
+  /* ---------- barra lateral (tinta, como a faixa do site) ---------- */
+  .sidebar { background: var(--ink); color: #e9e4df; display: flex; flex-direction: column; min-height: 0; position: relative; overflow: hidden; }
+  .sidebar::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size: 44px 44px; -webkit-mask-image: radial-gradient(ellipse at 20% 0%, #000, transparent 60%); mask-image: radial-gradient(ellipse at 20% 0%, #000, transparent 60%); }
+  .sidebar > * { position: relative; }
+  .brand { padding: 22px 22px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .brand img { height: 64px; width: auto; object-fit: contain; object-position: left; }
+  .brand span { font-family: var(--head); font-size: 11px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--o3); display: inline-flex; align-items: center; gap: 10px; }
+  .brand span::before { content: ""; width: 22px; height: 2px; background: currentColor; border-radius: 2px; }
+  .search { margin: 6px 16px 10px; position: relative; }
+  .search input { width: 100%; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); color: #fff; border-radius: 999px; padding: 11px 14px 11px 38px; font: inherit; font-size: 13.5px; outline: none; transition: .3s; }
+  .search input::placeholder { color: #a39a92; }
+  .search input:focus { border-color: var(--o2); background: rgba(255,255,255,.09); }
+  .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); opacity: .6; }
+  .filters { display: flex; gap: 6px; padding: 0 16px 10px; }
+  .filters button { white-space: nowrap; background: transparent; border: 1.5px solid rgba(255,255,255,.14); color: #cfc6bf; border-radius: 999px; padding: 5px 12px; font-family: var(--head); font-weight: 500; font-size: 11.5px; transition: .3s; }
+  .filters button:hover { border-color: var(--o2); color: #fff; }
+  .filters button.on { background: var(--grad); border-color: transparent; color: #fff; }
+  .list { overflow-y: auto; flex: 1; padding: 4px 10px 24px; scrollbar-width: thin; scrollbar-color: #4a3a2e transparent; }
+  .area-h { display: flex; align-items: center; gap: 8px; padding: 16px 10px 6px; font-family: var(--head); font-size: 10.5px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: #a39a92; }
+  .area-h i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .ag { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 999px; cursor: pointer; font-size: 13.5px; color: #e9e4df; transition: background .3s, color .3s; }
+  .ag:hover { background: rgba(255,255,255,.07); }
+  .ag.on { background: var(--grad); color: #fff; box-shadow: 0 10px 26px rgba(254,90,3,.35); }
+  .ag .code { font-family: var(--head); font-size: 11px; font-variant-numeric: tabular-nums; color: #a39a92; width: 30px; flex: none; }
+  .ag.on .code { color: rgba(255,255,255,.85); }
+  .ag .nm { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ag .tags { display: flex; gap: 4px; flex: none; }
+  .tag { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: rgba(255,255,255,.1); color: #d8cfc8; }
+  .tag.star { background: rgba(254,120,3,.2); color: var(--o3); }
+  .ag.on .tag, .ag.on .tag.star { background: rgba(255,255,255,.22); color: #fff; }
+  .sidebar-foot { padding: 14px 20px; border-top: 1px solid rgba(255,255,255,.08); font-size: 11.5px; color: #a39a92; display: flex; gap: 12px; flex-wrap: wrap; }
+
+  /* ---------- área principal ---------- */
+  .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  /* barra de topo em pílula de vidro, como o cabeçalho do site */
+  .topbar { flex: none; margin: 16px 28px 0; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 24px; background: rgba(255,255,255,.86); backdrop-filter: blur(20px) saturate(1.5); border: 1px solid rgba(255,255,255,.9); border-radius: 999px; box-shadow: 0 16px 50px rgba(27,18,12,.12); z-index: 5; }
+  .crumb { font-family: var(--head); font-size: 13.5px; color: var(--muted); }
+  .crumb b { color: var(--ink); font-weight: 500; }
+  .topbar .sp { flex: 1; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; font-family: var(--head); font-size: 12px; font-weight: 500; padding: 7px 13px; border-radius: 999px; white-space: nowrap; background: var(--cream); color: var(--ink-2); }
+  .chip .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.18); }
+  .chip.local { background: var(--warn-bg); color: var(--warn); }
+  .chip.local .dot { background: var(--o3); box-shadow: 0 0 0 3px rgba(254,120,3,.2); }
+  .ibtn { display: inline-flex; align-items: center; gap: 8px; background: transparent; border: 1.5px solid var(--line); color: var(--ink); padding: 8px 16px; border-radius: 999px; font-family: var(--head); font-size: 13px; font-weight: 500; text-decoration: none; transition: background .3s, color .3s, border-color .3s; }
+  .ibtn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+  #btn-sair { background: var(--ink); color: #fff; border-color: var(--ink); }
+  #btn-sair:hover { background: var(--o2); border-color: var(--o2); }
+  .menu-btn { display: none; }
+
+  .content { flex: 1; overflow-y: auto; padding: 24px 28px 40px; }
+  .wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+  .card { background: var(--white); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+
+  /* ---------- ficha do agente (cartão laranja, como os destaques do site) ---------- */
+  .hero { padding: clamp(24px,3vw,40px); display: flex; gap: 22px; align-items: flex-start; position: relative; overflow: hidden; background: var(--grad); color: #fff; border: 0; box-shadow: 0 30px 80px rgba(254,90,3,.3); }
+  .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px);
+    background-size: 64px 64px; -webkit-mask-image: radial-gradient(ellipse at 90% 30%, #000, transparent 70%); mask-image: radial-gradient(ellipse at 90% 30%, #000, transparent 70%); }
+  .hero > * { position: relative; }
+  .hero .empty { color: #fff; width: 100%; }
+  .hero .avatar { width: 64px; height: 64px; border-radius: 50%; background: #fff; color: var(--o1); font-size: 16px; box-shadow: 0 0 0 10px rgba(255,255,255,.2); }
+  .avatar { width: 54px; height: 54px; border-radius: 16px; flex: none; display: grid; place-items: center; font-family: var(--head); font-weight: 600; font-size: 15px; color: #fff; background: var(--accent, var(--o2)); }
+  .eyebrow { font-family: var(--head); font-weight: 500; font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 12px; margin-bottom: 10px; color: #fff; }
+  .eyebrow::before { content: ""; width: 30px; height: 2px; background: currentColor; border-radius: 2px; }
+  .hero h2 { margin: 0; font-family: var(--head); font-weight: 500; font-size: clamp(26px,3vw,40px); line-height: 1.08; letter-spacing: -.035em; }
+  .accent { font-family: var(--serif); font-style: italic; font-weight: 600; letter-spacing: -.02em; font-size: 1.14em; line-height: .9; }
+  .hero .sub { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .badge { font-family: var(--head); font-size: 12px; font-weight: 500; padding: 7px 14px; border-radius: 999px; background: var(--cream); color: var(--ink-2); }
+  .hero .badge { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.45); color: #fff; backdrop-filter: blur(10px); }
+  .hero p { margin: 16px 0 0; font-size: clamp(15px,1.3vw,17.5px); line-height: 1.7; color: rgba(255,255,255,.95); max-width: 680px; }
+  .deliv { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .deliv span { font-family: var(--head); font-size: 11.5px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; background: #fff; color: var(--o1); }
+
+  /* ---------- pedido ---------- */
+  .composer { padding: 8px; }
+  .composer textarea { width: 100%; min-height: 150px; border: 0; outline: none; resize: vertical; padding: 20px 20px 8px; font: inherit; font-size: 15.5px; line-height: 1.65; color: var(--ink); background: transparent; }
+  .composer textarea::placeholder { color: var(--mute-2); }
+  .composer-bar { display: flex; align-items: center; gap: 8px; padding: 12px; border-top: 1px solid var(--line-2); flex-wrap: wrap; }
+  .ex { font-family: var(--head); font-size: 12.5px; font-weight: 500; color: var(--ink); background: transparent; border: 1.5px solid var(--line); border-radius: 999px; padding: 8px 14px; transition: .3s; }
+  .ex:hover { border-color: var(--o2); color: var(--o2); }
+  .kbd { font-size: 11.5px; color: var(--mute-2); margin-left: auto; }
+  .kbd kbd { font-family: inherit; background: var(--cream); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; font-size: 11px; color: var(--muted); }
+  /* botão principal do site: pílula laranja com círculo branco ↗ */
+  .send { display: inline-flex; align-items: center; gap: 14px; border: 0; border-radius: 999px; padding: 6px 6px 6px 24px; color: #fff; font-family: var(--head); font-weight: 500; font-size: 14.5px; background: var(--grad); box-shadow: 0 14px 34px rgba(254,90,3,.35); transition: transform .4s var(--ease), box-shadow .4s, opacity .2s; }
+  .send i { font-style: normal; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; background: #fff; color: var(--o1); transition: transform .5s var(--ease); }
+  .send:hover { transform: translateY(-2px); box-shadow: 0 20px 48px rgba(254,90,3,.5); }
+  .send:hover i { transform: rotate(45deg); }
+  .send:disabled { opacity: .65; cursor: progress; transform: none; }
+
+  /* ---------- progresso ---------- */
+  .progress { padding: 26px 28px; }
+  .progress-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .progress-head h3 { margin: 0; font-family: var(--head); font-weight: 500; font-size: 18px; letter-spacing: -.02em; }
+  .progress-head .timer { margin-left: auto; font-family: var(--head); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bar { height: 3px; border-radius: 3px; background: var(--line-2); overflow: hidden; margin-bottom: 18px; }
+  .bar i { display: block; height: 100%; width: 35%; background: var(--grad); animation: slide 1.3s infinite var(--ease); }
+  .bar.done i { width: 100%; animation: none; background: var(--grad); }
+  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+  .tree { display: flex; flex-direction: column; gap: 10px; }
+  .step { display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fff; animation: pop .35s var(--ease); }
+  .step .mini { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-family: var(--head); font-size: 11px; font-weight: 600; flex: none; }
+  .step .t { font-family: var(--head); font-size: 14px; font-weight: 500; }
+  .step .t small { display: block; font-family: var(--body); color: var(--muted); font-weight: 400; font-size: 12px; }
+  .step .st { margin-left: auto; font-family: var(--head); font-size: 12px; font-weight: 500; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+  .spin { width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--o2); border-radius: 50%; animation: rot .8s linear infinite; }
+  .step.ok .st { color: var(--ok); }
+  .step.err .st { color: var(--err); }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- resultado ---------- */
+  .result-head { padding: 26px 28px 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .result-head h3 { margin: 0; font-family: var(--head); font-weight: 500; font-size: 20px; letter-spacing: -.025em; }
+  .result-head .crumb { font-family: var(--body); font-size: 13px; }
+  .result-head .sp { flex: 1; }
+  .result-head .avatar { border-radius: 50% !important; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin: 20px 28px 0; padding: 18px 0; border-block: 1px solid var(--line); }
+  .stat b { display: block; font-family: var(--head); font-weight: 500; font-size: clamp(22px,2.4vw,30px); letter-spacing: -.04em; line-height: 1.1; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stat span { font-size: 11.5px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+  .notice { margin: 16px 28px 0; display: flex; gap: 10px; align-items: center; background: var(--cream); border-left: 3px solid var(--o2); color: var(--ink-2); border-radius: 14px; padding: 12px 16px; font-size: 13.5px; font-weight: 500; }
+  .tabs { display: flex; gap: 6px; padding: 20px 28px 0; }
+  .tab { border: 1.5px solid var(--line); background: transparent; color: var(--ink); padding: 9px 16px; border-radius: 999px; font-family: var(--head); font-size: 13.5px; font-weight: 500; transition: .3s; }
+  .tab:hover { border-color: var(--o2); color: var(--o2); }
+  .tab.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .tab .n { font-size: 11px; background: rgba(255,255,255,.2); border-radius: 999px; padding: 1px 8px; margin-left: 4px; }
+  .tab:not(.on) .n { background: var(--cream); color: var(--ink-2); }
+  .panel { padding: 10px 28px 30px; }
+
+  .md { font-size: 15px; line-height: 1.7; color: var(--ink-2); }
+  .md h1, .md h2 { font-family: var(--head); font-weight: 500; font-size: 22px; letter-spacing: -.03em; color: var(--ink); margin: 28px 0 10px; padding-top: 20px; border-top: 1px solid var(--line-2); }
+  .md > h2:first-child, .md > h1:first-child { border-top: 0; padding-top: 0; margin-top: 14px; }
+  .md h3 { font-family: var(--head); font-weight: 500; font-size: 17px; letter-spacing: -.02em; color: var(--ink); margin: 22px 0 8px; }
+  .md strong { color: var(--ink); }
+  .md a { color: var(--o2); }
+  .md table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 14px 0; font-size: 13.5px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .md .tabela { overflow-x: auto; }
+  .md th { background: var(--cream); color: var(--ink); font-family: var(--head); font-weight: 500; text-align: left; }
+  .md th, .md td { padding: 10px 14px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+  .md tr:last-child td { border-bottom: 0; }
+  .md code { background: var(--cream); border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; font-size: 12.5px; }
+  .md blockquote { margin: 12px 0; padding: 10px 16px; border-left: 3px solid var(--o2); background: var(--cream); border-radius: 0 14px 14px 0; color: var(--ink-2); }
+  .md ul, .md ol { padding-left: 22px; }
+  .md li { margin: 4px 0; }
+  .md li::marker { color: var(--o2); }
+  .md hr { border: 0; border-top: 1px solid var(--line); margin: 22px 0; }
+
+  .deleg { border: 1px solid var(--line); border-radius: 22px; margin-top: 12px; overflow: hidden; background: #fff; transition: border-color .3s, box-shadow .3s; }
+  .deleg:hover { border-color: var(--o3); box-shadow: 0 18px 44px rgba(254,90,3,.12); }
+  .deleg summary { list-style: none; display: flex; gap: 14px; align-items: center; padding: 14px 18px; cursor: pointer; }
+  .deleg summary::-webkit-details-marker { display: none; }
+  .deleg summary .avatar { border-radius: 50% !important; }
+  .deleg summary .t { flex: 1; min-width: 0; }
+  .deleg summary .t b { font-family: var(--head); font-weight: 500; font-size: 15px; display: block; }
+  .deleg summary .t small { color: var(--muted); font-size: 12.5px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .deleg summary .chev { transition: transform .4s var(--ease); color: var(--o2); }
+  .deleg[open] summary .chev { transform: rotate(90deg); }
+  .deleg[open] summary { border-bottom: 1px solid var(--line-2); background: var(--cream); }
+  .deleg .md { padding: 6px 22px 20px; }
+  .route { font-family: var(--head); font-size: 11px; font-weight: 500; letter-spacing: .08em; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+
+  .empty { text-align: center; padding: 34px 20px; color: var(--muted); font-size: 14px; }
+  .err { background: var(--err-bg); border: 1px solid #f6c9c4; color: var(--err); border-radius: 16px; padding: 12px 16px; font-size: 14px; }
+
+  /* ---------- histórico e janelas ---------- */
+  .scrim { position: fixed; inset: 0; background: rgba(27,18,12,.5); backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: .3s; z-index: 20; }
+  .scrim.on { opacity: 1; pointer-events: auto; }
+  .drawer { position: fixed; top: 12px; right: 12px; bottom: 12px; width: min(470px, 92vw); background: #fff; z-index: 21; transform: translateX(110%); transition: transform .6s var(--ease); display: flex; flex-direction: column; border-radius: var(--r); box-shadow: -20px 0 60px rgba(27,18,12,.25); overflow: hidden; }
+  .drawer.on { transform: none; }
+  .drawer header { padding: 22px 24px; border-bottom: 1px solid var(--line); display: flex; align-items: center; background: var(--grad); color: #fff; }
+  .drawer header h3 { margin: 0; font-family: var(--head); font-weight: 500; font-size: 18px; letter-spacing: -.02em; flex: 1; }
+  .drawer header .x { color: #fff; }
+  .drawer .body { overflow-y: auto; padding: 12px 14px 24px; }
+  .hist { display: flex; gap: 12px; padding: 14px 12px; border-radius: 20px; cursor: pointer; transition: background .3s; }
+  .hist:hover { background: var(--cream); }
+  .hist .avatar { border-radius: 50% !important; }
+  .hist .t b { font-family: var(--head); font-weight: 500; font-size: 14px; }
+  .hist .t p { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .hist .t small { font-size: 11.5px; color: var(--mute-2); }
+  .x { background: none; border: 0; color: var(--muted); font-size: 24px; line-height: 1; padding: 4px 10px; border-radius: 999px; }
+  .x:hover { background: rgba(255,255,255,.2); }
+
+  .modal { position: fixed; inset: 0; display: grid; place-items: center; z-index: 30; pointer-events: none; opacity: 0; transition: .3s; background: rgba(27,18,12,.45); backdrop-filter: blur(4px); }
+  .modal.on { opacity: 1; pointer-events: auto; }
+  .modal .box { width: min(440px, 92vw); background: #fff; border-radius: var(--r); padding: 30px; box-shadow: 0 40px 90px rgba(27,18,12,.3); transform: translateY(14px); transition: transform .6s var(--ease); }
+  .modal.on .box { transform: none; }
+  .modal h3 { margin: 0 0 6px; font-family: var(--head); font-weight: 500; font-size: 24px; letter-spacing: -.03em; }
+  .modal p { margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+  .modal input, .modal textarea { width: 100%; padding: 13px 16px; border: 1.5px solid var(--line); border-radius: 16px; font: inherit; outline: none; background: #fff; transition: border-color .3s, box-shadow .3s; }
+  .modal textarea { min-height: 120px; resize: vertical; }
+  .modal input:focus, .modal textarea:focus { border-color: var(--o2); box-shadow: 0 0 0 4px rgba(254,90,3,.12); }
+  .modal label { display: block; font-family: var(--head); font-weight: 500; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+  .modal .msg { color: var(--err); font-size: 13px; margin-top: 10px; min-height: 1em; }
+  .modal .row { display: flex; justify-content: flex-end; align-items: center; margin-top: 18px; }
+  .modal .logo-login { height: 56px; margin-bottom: 14px; }
+
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; font-family: var(--head); font-weight: 500; padding: 12px 20px; border-radius: 999px; font-size: 13.5px; opacity: 0; transition: .4s var(--ease); z-index: 40; pointer-events: none; box-shadow: 0 16px 44px rgba(27,18,12,.3); }
+  .toast.on { opacity: 1; transform: translateX(-50%); }
+  .hidden { display: none !important; }
+
+  /* ---------- sessão, cliente, estado e validação ---------- */
+  .sel { font-family: var(--head); font-weight: 500; font-size: 12.5px; color: var(--ink); background: var(--cream); border: 1.5px solid transparent; border-radius: 999px; padding: 8px 14px; max-width: 240px; outline: none; transition: .3s; }
+  .sel:focus, .sel:hover { border-color: var(--o2); }
+  .user { display: inline-flex; align-items: center; gap: 9px; font-family: var(--head); font-size: 12.5px; font-weight: 500; color: var(--ink); line-height: 1.25; }
+  .user .ini { width: 34px; height: 34px; border-radius: 50%; background: var(--grad); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 11.5px; }
+  .user small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; font-family: var(--body); }
+  .estado { font-family: var(--head); font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; background: var(--cream); color: var(--ink-2); white-space: nowrap; }
+  .estado.aguarda_aprovacao { background: var(--grad); color: #fff; }
+  .estado.aprovada, .estado.concluida { background: var(--ok-bg); color: var(--ok); }
+  .estado.rejeitada, .estado.falhou { background: var(--err-bg); color: var(--err); }
+  .estado.em_execucao, .estado.pendente { background: var(--ink); color: #fff; }
+  .decide { margin: 16px 28px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 14px 14px 14px 20px; border-radius: 999px; background: var(--cream); }
+  .decide .lbl { font-family: var(--head); font-size: 13.5px; color: var(--ink); font-weight: 500; margin-right: auto; }
+  .dbtn { border: 1.5px solid transparent; border-radius: 999px; padding: 9px 18px; font-family: var(--head); font-size: 13px; font-weight: 500; color: #fff; transition: transform .4s var(--ease), box-shadow .4s, background .3s; }
+  .dbtn:hover { transform: translateY(-2px); }
+  .dbtn.ok { background: var(--grad); box-shadow: 0 10px 26px rgba(254,90,3,.35); }
+  .dbtn.warn { background: #fff; color: var(--ink); border-color: var(--line); }
+  .dbtn.warn:hover { border-color: var(--o2); color: var(--o2); }
+  .dbtn.no { background: transparent; color: var(--err); border-color: rgba(194,38,29,.35); }
+  .dbtn.no:hover { background: var(--err); color: #fff; }
+  .dbtn.gray { background: var(--ink); }
+  .dbtn:disabled { opacity: .6; cursor: progress; }
+  .hist-log { margin: 14px 28px 0; font-size: 12.5px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+  .hist-log b { font-family: var(--head); font-weight: 500; color: var(--ink); }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { position: fixed; inset: 0 auto 0 0; width: 300px; z-index: 25; transform: translateX(-100%); transition: transform .5s var(--ease); }
+    .sidebar.on { transform: none; }
+    .menu-btn { display: inline-flex; }
+    .content { padding: 18px 16px 30px; }
+    .topbar { margin: 12px 16px 0; padding-left: 10px; flex-wrap: wrap; border-radius: 26px; }
+    .crumb, .chip, .user small { display: none; }
+    .hero { flex-direction: column; }
+    .decide { border-radius: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ───────── Sidebar ───────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <img src="/img/mark-seller-dark.webp" alt="Mark Seller">
+      <span>Plataforma de agentes</span>
+    </div>
+    <div class="search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="procurar" placeholder="Procurar agente…" autocomplete="off">
+    </div>
+    <div class="filters">
+      <button data-f="todos" class="on">Todos</button>
+      <button data-f="prio">★ Prioritários</button>
+      <button data-f="coord">Coordenadores</button>
+    </div>
+    <div class="list" id="lista"></div>
+    <div class="sidebar-foot"><span>★ prioritário</span><span>⇉ delega</span><span>🌐 internet</span></div>
+  </aside>
+
+  <!-- ───────── Main ───────── -->
+  <div class="main">
+    <div class="topbar">
+      <button class="ibtn menu-btn" id="btn-menu" aria-label="Agentes">☰</button>
+      <div class="crumb">Agentes · <b id="crumb-area">—</b></div>
+      <div class="sp"></div>
+      <span class="chip" id="chip-modelo"><span class="dot"></span><span id="modelo">—</span></span>
+      <span class="chip" id="chip-motor"><span class="dot"></span><span id="motor">—</span></span>
+      <button class="ibtn" id="btn-hist">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Histórico
+      </button>
+      <a class="ibtn" href="/admin" target="_blank" title="Abrir o painel de administração">Admin</a>
+      <span class="user hidden" id="user"><span class="ini" id="user-ini">—</span><span><span id="user-nome">—</span><small id="user-papel"></small></span></span>
+      <button class="ibtn" id="btn-sair" title="Terminar sessão">Sair</button>
+    </div>
+
+    <div class="content">
+      <div class="wrap">
+        <section class="card hero" id="ficha"><div class="empty">A carregar agentes…</div></section>
+
+        <section class="card composer">
+          <textarea id="pedido" placeholder="Descreva o pedido ou cole o briefing: objectivo, contexto, o que deve ser entregue e prazo…"></textarea>
+          <div class="composer-bar">
+            <select id="cliente" class="sel" title="Cliente do pedido"></select>
+            <button class="ex" data-ex="markdecor">Mark Decor · Director-Geral</button>
+            <button class="ex" data-ex="anuncios">3 anúncios · Copywriting</button>
+            <button class="ex" data-ex="metricas">Análise · Métricas</button>
+            <button class="ex" data-ex="proposta">Proposta · Comercial</button>
+            <span class="kbd"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+            <button class="send" id="enviar">
+              <span>Enviar pedido</span><i>↗</i>
+            </button>
+          </div>
+        </section>
+
+        <section class="card progress hidden" id="caixa-progresso">
+          <div class="progress-head">
+            <h3 id="prog-titulo">Os agentes estão a trabalhar</h3>
+            <span class="timer" id="tempo">0 s</span>
+          </div>
+          <div class="bar" id="barra"><i></i></div>
+          <div class="tree" id="progresso"></div>
+        </section>
+
+        <section class="card hidden" id="caixa-resultado">
+          <div class="result-head">
+            <div class="avatar" id="res-avatar" style="width:40px;height:40px;border-radius:12px;font-size:13px">—</div>
+            <div><h3 id="res-titulo">Resultado</h3><div class="crumb" id="res-sub" style="display:block"></div></div>
+            <span class="estado" id="res-estado">—</span>
+            <div class="sp"></div>
+            <a class="ibtn" id="btn-admin" target="_blank">Abrir no admin</a>
+            <button class="ibtn" id="btn-copiar">Copiar</button>
+            <button class="ibtn" id="btn-baixar">Descarregar .md</button>
+          </div>
+          <div class="stats" id="stats"></div>
+          <div class="notice" id="aviso">⚠ Proposta pendente de validação humana. Nada foi enviado, publicado nem lançado.</div>
+          <div class="decide hidden" id="decisao">
+            <span class="lbl" id="decisao-lbl">Validar esta entrega</span>
+            <button class="dbtn ok" data-d="aprovado">Aprovar</button>
+            <button class="dbtn warn" data-d="alteracoes">Pedir alterações</button>
+            <button class="dbtn no" data-d="rejeitado">Rejeitar</button>
+            <button class="dbtn gray hidden" id="btn-repetir">Repetir</button>
+          </div>
+          <div class="hist-log hidden" id="aprovacoes"></div>
+          <div class="tabs">
+            <button class="tab on" data-aba="resposta">Resposta final</button>
+            <button class="tab" data-aba="delegacoes">Trabalho dos agentes <span class="n" id="n-deleg">0</span></button>
+          </div>
+          <div class="panel">
+            <div class="md" id="resposta"></div>
+            <div id="delegacoes" class="hidden"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Histórico -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer">
+  <header><h3>Pedidos anteriores</h3><button class="x" id="fechar-drawer">×</button></header>
+  <div class="body" id="historico"></div>
+</aside>
+
+<!-- Login -->
+<div class="modal" id="modal-login">
+  <form class="box" id="form-login">
+    <img class="logo-login" src="/img/mark-seller.webp" alt="Mark Seller">
+    <h3>Entrar</h3>
+    <p>Use o mesmo email e palavra-passe do painel de administração.</p>
+    <label for="login-email">Email</label>
+    <input id="login-email" type="email" autocomplete="username" required>
+    <label for="login-pass">Palavra-passe</label>
+    <input id="login-pass" type="password" autocomplete="current-password" required>
+    <div class="msg" id="login-msg"></div>
+    <div class="row"><button class="send" type="submit"><span>Entrar</span><i>↗</i></button></div>
+  </form>
+</div>
+
+<!-- Comentário da decisão -->
+<div class="modal" id="modal-decisao">
+  <div class="box">
+    <h3 id="dec-titulo">Pedir alterações</h3>
+    <p id="dec-texto">O agente volta a trabalhar com a versão actual e os seus comentários.</p>
+    <textarea id="dec-comentario" placeholder="Comentário"></textarea>
+    <div class="msg" id="dec-msg"></div>
+    <div class="row" style="gap:8px"><button class="ibtn" id="dec-cancelar">Cancelar</button><button class="send" id="dec-confirmar"><span>Confirmar</span><i>↗</i></button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const API = '/api';
+// Paleta quente da marca (laranjas, âmbar e tinta), uma cor por área.
+const CORES = { '01': '#ff4502', '02': '#fe5a03', '03': '#fe7803', '04': '#e8590c', '05': '#c2410c', '06': '#f59e0b',
+                '07': '#d9480f', '08': '#9a3412', '09': '#6f655d', '10': '#b45309', '11': '#3a2c22', '12': '#1b120c' };
+const A_CORRER = ['pendente', 'em_execucao'];
+let agentes = [], areas = {}, clientes = [], eu = null, seleccionado = '01.1', aCorrer = false, filtro = 'todos', ultimo = null, sondagem = null;
+
+const EXEMPLOS = {
+  markdecor: ['01.1', 'Mark Decor', 'Objectivo: captar empresas interessadas na aplicação de resina epóxi em armazéns e oficinas em Luanda.\nEntrega: plano de campanha, três propostas de anúncios, orientação visual e sequência inicial de atendimento no WhatsApp.\nValidação: direcção da Mark Seller e cliente, antes da publicação.\nPrazo: 1 semana.'],
+  anuncios: ['04.5', 'Mark Decor', '3 anúncios Meta (Facebook/Instagram) para a Mark Decor, empresa de Luanda que aplica pavimento em resina epóxi em armazéns e oficinas. Objectivo: receber pedidos de orçamento pelo WhatsApp.'],
+  metricas: ['05.7', 'Mark Decor', 'Analisa a campanha Meta da Mark Decor nas últimas 2 semanas:\nSemana 1: investimento 150 000 AOA, impressões 48 000, cliques 620, conversas WhatsApp 31, orçamentos pedidos 6.\nSemana 2: investimento 150 000 AOA, impressões 52 000, cliques 540, conversas WhatsApp 22, orçamentos pedidos 3.\nMeta: custo por conversa abaixo de 5 000 AOA.'],
+  proposta: ['02.5', 'Mark Decor', 'Prepara uma proposta comercial para a Mark Decor: gestão de Instagram e Facebook + campanha de Meta Ads durante 3 meses, para captar clientes de pavimento em resina epóxi em Luanda. O cliente quer saber o preço.'],
+};
+
+/* ───────── utilitários ───────── */
+const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const md = (t) => DOMPurify.sanitize(marked.parse(t || ''));
+const cor = (area) => CORES[area] || '#12a3a5';
+const curto = (nome) => nome.replace(/^Agente (de |do |da )?/, '');
+const ag = (id) => agentes.find((a) => a.id === id);
+const fmt = (n) => Number(n || 0).toLocaleString('pt');
+const dataCurta = (iso) => iso ? new Date(iso).toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' }) : '';
+const duracao = (s) => s == null ? '—' : (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`);
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2800); }
+function setAccent(el, area) { el.style.setProperty('--accent', cor(area)); el.style.setProperty('--accent-soft', cor(area) + '1f'); }
+
+/* ───────── sessão (token Sanctum) ───────── */
+const token = () => localStorage.getItem('mks_api_token');
+function pedirLogin() { return new Promise((ok) => {
+  const m = $('#modal-login'); m.classList.add('on'); $('#login-msg').textContent = ''; setTimeout(() => $('#login-email').focus(), 50);
+  $('#form-login').onsubmit = async (e) => {
+    e.preventDefault(); $('#login-msg').textContent = '';
+    try {
+      const r = await fetch(`${API}/login`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ email: $('#login-email').value.trim(), password: $('#login-pass').value, dispositivo: 'pagina-agentes' }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.errors?.email?.[0] || d.message || `Erro ${r.status}`);
+      localStorage.setItem('mks_api_token', d.token); $('#login-pass').value = '';
+      mostrarUtilizador(d.utilizador); m.classList.remove('on'); ok();
+    } catch (err) { $('#login-msg').textContent = err.message; }
+  };
+}); }
+async function api(caminho, opcoes = {}) {
+  if (!token()) await pedirLogin();
+  const r = await fetch(API + caminho, { ...opcoes, headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${token()}` } });
+  if (r.status === 401) { localStorage.removeItem('mks_api_token'); await pedirLogin(); return api(caminho, opcoes); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.erro || d.message || (r.status === 403 ? 'Sem permissão para esta acção.' : r.status === 404 ? 'Pedido não encontrado.' : `Erro ${r.status}`));
+  return d;
+}
+function mostrarUtilizador(u) {
+  eu = u; if (!u) return;
+  $('#user').classList.remove('hidden');
+  $('#user-ini').textContent = u.nome.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+  $('#user-nome').textContent = u.nome; $('#user-papel').textContent = u.papel_nome || '';
+}
+async function sair() {
+  try { if (token()) await fetch(`${API}/logout`, { method: 'POST', headers: { Accept: 'application/json', Authorization: `Bearer ${token()}` } }); } catch {}
+  localStorage.removeItem('mks_api_token'); eu = null; $('#user').classList.add('hidden'); location.reload();
+}
+
+/* ───────── agentes e clientes ───────── */
+async function carregar() {
+  try {
+    const me = await api('/me'); mostrarUtilizador(me.utilizador);
+    const [d, c] = await Promise.all([api('/agentes'), api('/clientes')]);
+    agentes = d.agentes; areas = d.areas; clientes = c.clientes;
+    $('#modelo').textContent = d.modelo;
+    const local = d.motor === 'claude-code';
+    $('#motor').textContent = local ? 'Teste local · Claude Code' : (d.motor === 'gemini' ? 'Gemini API' : 'Claude API');
+    $('#chip-motor').classList.toggle('local', local);
+    desenharClientes(); desenharLista(); seleccionar(seleccionado);
+    const id = new URLSearchParams(location.search).get('pedido'); if (id) abrirPedido(id);
+  } catch (e) { $('#ficha').innerHTML = `<div class="err" style="width:100%">${esc(e.message)}</div>`; }
+}
+function desenharClientes() {
+  const ops = (eu?.pode_pedido_interno ? ['<option value="">Interno (Mark Seller)</option>'] : ['<option value="">— Escolha o cliente —</option>'])
+    .concat(clientes.map((c) => `<option value="${c.id}">${esc(c.nome)}</option>`));
+  $('#cliente').innerHTML = ops.join('');
+  if (clientes.length === 1) $('#cliente').value = clientes[0].id;
+}
+
+function desenharLista() {
+  const q = $('#procurar').value.toLowerCase().trim();
+  let html = '', area = null;
+  for (const a of agentes) {
+    if (filtro === 'prio' && !a.prioritario) continue;
+    if (filtro === 'coord' && !a.coordena) continue;
+    if (q && !`${a.id} ${a.nome} ${a.missao}`.toLowerCase().includes(q)) continue;
+    if (a.area !== area) { area = a.area; html += `<div class="area-h"><i style="background:${cor(area)}"></i>${area} · ${esc(areas[area].nome)}</div>`; }
+    const tags = (a.prioritario ? '<span class="tag star">★</span>' : '') + (a.coordena ? '<span class="tag">⇉</span>' : '') + (a.pesquisa_web ? '<span class="tag">🌐</span>' : '');
+    html += `<div class="ag ${a.id === seleccionado ? 'on' : ''}" data-id="${a.id}"><span class="code">${a.id}</span><span class="nm">${esc(curto(a.nome))}</span><span class="tags">${tags}</span></div>`;
+  }
+  $('#lista').innerHTML = html || '<div class="empty" style="color:#7f93b3">Nenhum agente encontrado.</div>';
+}
+
+/* "Agente de Copywriting" -> "Agente de <acento>Copywriting</acento>", como os títulos do site. */
+function tituloAgente(nome) {
+  const m = nome.match(/^(Agente (?:de |do |da )?)(.*)$/);
+  return m ? `${esc(m[1])}<span class="accent">${esc(m[2])}</span>` : esc(nome);
+}
+
+function seleccionar(id) {
+  const a = ag(id); if (!a) return;
+  seleccionado = id; desenharLista();
+  $('#crumb-area').textContent = `${areas[a.area].nome} · ${curto(a.nome)}`;
+  const h = $('#ficha'); setAccent(h, a.area);
+  h.innerHTML = `
+    <div class="avatar">${a.id}</div>
+    <div style="flex:1;min-width:0">
+      <div class="eyebrow">Área ${esc(a.area)} · ${esc(areas[a.area].nome)}</div>
+      <h2>${tituloAgente(a.nome)}</h2>
+      <div class="sub">
+        <span class="badge">${a.coordena ? '⇉ Coordena a equipa' : 'Especialista'}</span>
+        ${a.prioritario ? '<span class="badge">★ Prioritário</span>' : ''}
+        ${a.pesquisa_web ? '<span class="badge">🌐 Pesquisa na internet</span>' : ''}
+        <span class="badge">Ficha v${a.versao}</span>
+      </div>
+      <p>${esc(a.missao)}</p>
+      <div class="deliv">${a.entregas.map((e) => `<span>${esc(e)}</span>`).join('')}</div>
+    </div>`;
+  $('#sidebar').classList.remove('on');
+}
+
+/* ───────── execução (fila + acompanhamento) ───────── */
+function desenharProgresso(p) {
+  $('#progresso').innerHTML = p.progresso.map((s) => {
+    const a = ag(s.id) || { nome: s.id, area: s.id.slice(0, 2) };
+    const st = A_CORRER.includes(s.estado) ? `<span class="spin"></span>${s.estado === 'pendente' ? 'Na fila' : 'A trabalhar'}`
+      : s.estado === 'falhou' ? '✕ Falhou' : '✓ Concluído';
+    const cls = A_CORRER.includes(s.estado) ? '' : (s.estado === 'falhou' ? 'err' : 'ok');
+    return `<div class="step ${cls}" style="margin-left:${s.nivel * 28}px">
+      <div class="mini" style="background:${cor(a.area)}">${esc(s.id)}</div>
+      <div class="t">${esc(curto(a.nome))}<small>${esc(areas[a.area]?.nome || '')}</small></div>
+      <div class="st">${st}</div></div>`;
+  }).join('');
+  $('#tempo').textContent = duracao(p.duracao_s ?? 0);
+  if (p.estado === 'pendente') $('#prog-titulo').textContent = 'Na fila: o pedido vai começar dentro de instantes…';
+  else if (p.estado === 'em_execucao') $('#prog-titulo').textContent = 'Os agentes estão a trabalhar';
+}
+
+function acompanhar(id) {
+  clearTimeout(sondagem);
+  aCorrer = true; estadoBotao(true);
+  $('#caixa-resultado').classList.add('hidden');
+  $('#caixa-progresso').classList.remove('hidden'); $('#barra').classList.remove('done');
+  $('#progresso').innerHTML = '';
+  const passo = async () => {
+    try {
+      const p = await api(`/pedidos/${id}`);
+      desenharProgresso(p);
+      if (p.a_correr) { sondagem = setTimeout(passo, 2500); return; }
+      $('#barra').classList.add('done');
+      $('#prog-titulo').textContent = p.estado === 'falhou' ? 'O pedido falhou' : 'Concluído';
+      aCorrer = false; estadoBotao(false);
+      mostrarResultado(p);
+    } catch (e) {
+      $('#prog-titulo').textContent = 'Ocorreu um erro';
+      $('#progresso').insertAdjacentHTML('beforeend', `<div class="err">${esc(e.message)}</div>`);
+      aCorrer = false; estadoBotao(false);
+    }
+  };
+  passo();
+}
+function estadoBotao(ocupado) { const b = $('#enviar'); b.disabled = ocupado; b.querySelector('span').textContent = ocupado ? 'A trabalhar…' : 'Enviar pedido'; }
+
+async function enviar() {
+  const pedido = $('#pedido').value.trim();
+  if (aCorrer) return;
+  if (!pedido) { toast('Escreva primeiro o pedido.'); $('#pedido').focus(); return; }
+  const cliente = $('#cliente').value;
+  if (!cliente && !eu?.pode_pedido_interno) { toast('Escolha o cliente do pedido.'); $('#cliente').focus(); return; }
+  try {
+    estadoBotao(true);
+    const p = await api('/pedidos', { method: 'POST', body: JSON.stringify({ agente: seleccionado, pedido, cliente_id: cliente ? Number(cliente) : null }) });
+    history.replaceState(null, '', `?pedido=${p.id}`);
+    $('#caixa-progresso').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    acompanhar(p.id);
+  } catch (e) { estadoBotao(false); toast(e.message); }
+}
+
+function mostrarResultado(d) {
+  ultimo = d;
+  const a = ag(d.agente) || { area: '01' };
+  const box = $('#caixa-resultado'); box.classList.remove('hidden');
+  const av = $('#res-avatar'); av.textContent = d.agente; av.style.background = cor(a.area);
+  $('#res-titulo').textContent = `#${d.id} · ${d.nome}`;
+  $('#res-sub').textContent = [d.cliente?.nome || 'Interno', dataCurta(d.data), d.versao ? `versão ${d.versao}` : ''].filter(Boolean).join(' · ');
+  const est = $('#res-estado'); est.className = `estado ${d.estado}`; est.textContent = d.estado_nome;
+  $('#btn-admin').href = d.url_admin;
+  const u = d.uso || {}; const dl = d.delegacoes || [];
+  const local = d.motor === 'claude-code';
+  $('#stats').innerHTML = [
+    [duracao(d.duracao_s), 'Tempo'],
+    [fmt(u.pedidos_api), 'Chamadas ao modelo'],
+    [dl.length, 'Delegações'],
+    [fmt((u.tokens_entrada || 0) + (u.tokens_saida || 0)), 'Tokens'],
+    [local ? 'Sessão Claude' : `US$ ${d.custo_estimado_usd}`, local ? 'Custo (teste local)' : 'Custo estimado'],
+  ].map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+
+  // Aviso e validação humana
+  const avisos = {
+    aguarda_aprovacao: '⚠ Proposta pendente de validação humana. Nada foi enviado, publicado nem lançado.',
+    aprovada: '✓ Entrega aprovada. A execução externa (enviar, publicar, lançar) continua a ser feita pela equipa.',
+    rejeitada: '✕ Entrega rejeitada.',
+    falhou: '✕ O pedido falhou' + (d.erro ? `: ${d.erro}` : '.'),
+  };
+  $('#aviso').textContent = avisos[d.estado] || '';
+  $('#aviso').classList.toggle('hidden', !avisos[d.estado]);
+  const podeDecidir = !!d.pode_decidir, podeRepetir = !!d.pode_repetir;
+  $('#decisao').classList.toggle('hidden', !podeDecidir && !podeRepetir);
+  $('#decisao').querySelectorAll('[data-d]').forEach((b) => b.classList.toggle('hidden', !podeDecidir));
+  $('#btn-repetir').classList.toggle('hidden', !podeRepetir);
+  $('#decisao-lbl').textContent = podeDecidir ? 'Validar esta entrega' : 'Voltar a pôr o pedido na fila';
+  if (d.estado === 'aguarda_aprovacao' && !podeDecidir) { $('#decisao').classList.remove('hidden'); $('#decisao-lbl').textContent = 'Aguarda validação da direcção ou do gestor de conta.'; }
+  $('#aprovacoes').innerHTML = (d.aprovacoes || []).map((x) =>
+    `<div><b>${esc(x.decisao_nome)}</b> por ${esc(x.por)} · ${esc(dataCurta(x.data))}${x.comentario ? ` — ${esc(x.comentario)}` : ''}</div>`).join('');
+  $('#aprovacoes').classList.toggle('hidden', !(d.aprovacoes || []).length);
+
+  $('#resposta').innerHTML = d.resposta ? md(d.resposta) : `<div class="empty">${d.erro ? esc(d.erro) : 'Sem entrega.'}</div>`;
+  $('#n-deleg').textContent = dl.length;
+  $('#delegacoes').innerHTML = dl.length ? dl.map((x) => {
+    const s = ag(x.para) || { nome: x.para, area: x.para.slice(0, 2) };
+    return `<details class="deleg"><summary>
+        <div class="mini avatar" style="width:34px;height:34px;border-radius:10px;font-size:11px;background:${cor(s.area)};box-shadow:none">${esc(x.para)}</div>
+        <div class="t"><b>${esc(curto(s.nome))}</b><small>${esc(x.objectivo)}</small></div>
+        <span class="route">${esc(x.de)} → ${esc(x.para)}</span>
+        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg>
+      </summary><div class="md">${x.estado === 'erro' ? `<div class="err">${esc(x.erro || 'Falhou')}</div>` : md(x.resultado || '_Sem entrega._')}</div></details>`;
+  }).join('') : '<div class="empty">Este agente respondeu sem delegar noutros agentes.</div>';
+  box.querySelectorAll('.md table').forEach((t) => { const w = document.createElement('div'); w.className = 'tabela'; t.replaceWith(w); w.appendChild(t); });
+  mudarAba('resposta');
+  setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+}
+
+function mudarAba(nome) {
+  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.aba === nome));
+  $('#resposta').classList.toggle('hidden', nome !== 'resposta');
+  $('#delegacoes').classList.toggle('hidden', nome !== 'delegacoes');
+}
+
+/* ───────── validação humana ───────── */
+const DECISOES = {
+  aprovado: ['Aprovar a entrega', 'A entrega fica aprovada e registada em seu nome.', 'Comentário (opcional)', false],
+  alteracoes: ['Pedir alterações', 'O agente volta a trabalhar com a versão actual e os seus comentários, e produz uma nova versão.', 'Que alterações pretende?', true],
+  rejeitado: ['Rejeitar a entrega', 'A entrega fica rejeitada. Pode depois repetir o pedido.', 'Motivo (opcional)', false],
+};
+function decidir(decisao) {
+  if (!ultimo) return;
+  const [titulo, texto, ph, obrigatorio] = DECISOES[decisao];
+  $('#dec-titulo').textContent = titulo; $('#dec-texto').textContent = texto;
+  const c = $('#dec-comentario'); c.value = ''; c.placeholder = ph; $('#dec-msg').textContent = '';
+  $('#modal-decisao').classList.add('on'); setTimeout(() => c.focus(), 50);
+  $('#dec-cancelar').onclick = () => $('#modal-decisao').classList.remove('on');
+  $('#dec-confirmar').onclick = async () => {
+    if (obrigatorio && !c.value.trim()) { $('#dec-msg').textContent = 'Indique as alterações pretendidas.'; return; }
+    try {
+      const p = await api(`/pedidos/${ultimo.id}/decisao`, { method: 'POST', body: JSON.stringify({ decisao, comentario: c.value.trim() || null }) });
+      $('#modal-decisao').classList.remove('on');
+      toast(decisao === 'alteracoes' ? 'Alterações pedidas. O agente está a preparar a nova versão.' : 'Decisão registada.');
+      if (p.a_correr) acompanhar(p.id); else mostrarResultado(p);
+    } catch (e) { $('#dec-msg').textContent = e.message; }
+  };
+}
+async function repetir() {
+  try { const p = await api(`/pedidos/${ultimo.id}/repetir`, { method: 'POST' }); toast('Pedido de novo na fila.'); acompanhar(p.id); }
+  catch (e) { toast(e.message); }
+}
+
+/* ───────── histórico ───────── */
+function drawer(on) { $('#drawer').classList.toggle('on', on); $('#scrim').classList.toggle('on', on); }
+async function abrirHistorico() {
+  drawer(true); $('#historico').innerHTML = '<div class="empty">A carregar…</div>';
+  try {
+    const d = await api('/pedidos');
+    $('#historico').innerHTML = (d.execucoes || []).map((e) => {
+      const a = ag(e.agente) || { area: (e.agente || '01').slice(0, 2) };
+      return `<div class="hist" data-id="${esc(e.id)}">
+        <div class="avatar" style="width:38px;height:38px;border-radius:11px;font-size:11px;background:${cor(a.area)};box-shadow:none">${esc(e.agente)}</div>
+        <div class="t"><b>#${esc(e.id)} ${esc(e.titulo)}</b> <span class="estado ${esc(e.estado)}">${esc(e.estado_nome)}</span>
+          <br><small>${esc(e.cliente || 'Interno')} · ${esc(curto(e.nome))} · ${e.delegacoes} delegações · ${esc(dataCurta(e.data))}</small><p>${esc(e.pedido)}</p></div>
+      </div>`;
+    }).join('') || '<div class="empty">Ainda não há pedidos.</div>';
+  } catch (e) { $('#historico').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+async function abrirPedido(id) {
+  drawer(false);
+  try {
+    const p = await api(`/pedidos/${id}`);
+    history.replaceState(null, '', `?pedido=${p.id}`);
+    if (p.a_correr) { acompanhar(p.id); return; }
+    $('#caixa-progresso').classList.add('hidden'); mostrarResultado(p);
+  } catch (e) { toast(e.message); }
+}
+
+/* ───────── exportar ───────── */
+function markdownCompleto() {
+  if (!ultimo) return '';
+  let t = `# ${ultimo.nome} (${ultimo.agente}) · pedido #${ultimo.id}\n\n${ultimo.resposta || ''}\n`;
+  for (const x of ultimo.delegacoes || []) t += `\n---\n\n## ${x.de} → ${x.para}: ${x.objectivo}\n\n${x.resultado || x.erro || ''}\n`;
+  return t;
+}
+
+/* ───────── eventos ───────── */
+$('#lista').addEventListener('click', (e) => { const el = e.target.closest('.ag'); if (el) seleccionar(el.dataset.id); });
+$('#procurar').addEventListener('input', desenharLista);
+document.querySelectorAll('.filters button').forEach((b) => b.addEventListener('click', () => {
+  filtro = b.dataset.f; document.querySelectorAll('.filters button').forEach((x) => x.classList.toggle('on', x === b)); desenharLista();
+}));
+$('#enviar').addEventListener('click', enviar);
+$('#pedido').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) enviar(); });
+document.querySelectorAll('.ex').forEach((b) => b.addEventListener('click', () => {
+  const [id, nomeCliente, t] = EXEMPLOS[b.dataset.ex]; seleccionar(id); $('#pedido').value = t; $('#pedido').focus();
+  const c = clientes.find((x) => x.nome === nomeCliente); if (c) $('#cliente').value = c.id;
+}));
+document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => mudarAba(t.dataset.aba)));
+document.querySelectorAll('#decisao [data-d]').forEach((b) => b.addEventListener('click', () => decidir(b.dataset.d)));
+$('#btn-repetir').addEventListener('click', repetir);
+$('#btn-hist').addEventListener('click', abrirHistorico);
+$('#fechar-drawer').addEventListener('click', () => drawer(false));
+$('#scrim').addEventListener('click', () => { drawer(false); $('#sidebar').classList.remove('on'); });
+$('#historico').addEventListener('click', (e) => { const el = e.target.closest('.hist'); if (el) abrirPedido(el.dataset.id); });
+$('#btn-sair').addEventListener('click', sair);
+$('#btn-menu').addEventListener('click', () => { $('#sidebar').classList.add('on'); $('#scrim').classList.add('on'); });
+$('#btn-copiar').addEventListener('click', async () => { await navigator.clipboard.writeText(markdownCompleto()); toast('Resultado copiado.'); });
+$('#btn-baixar').addEventListener('click', () => {
+  const b = new Blob([markdownCompleto()], { type: 'text/markdown' }); const a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = `pedido-${ultimo.id}-${ultimo.agente}.md`; a.click();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { drawer(false); $('#modal-decisao').classList.remove('on'); $('#sidebar').classList.remove('on'); } });
+
+carregar();
+</script>
+</body>
+</html>

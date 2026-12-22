@@ -20,6 +20,11 @@ final class TokenBudget
 
     public int $delegations = 0;
 
+    /** Custos fora dos tokens (ex.: imagens geradas), em USD. */
+    public float $extraUsd = 0.0;
+
+    public int $images = 0;
+
     public function __construct(
         private int $maxDelegations,
         private float $maxCostUsd,
@@ -30,11 +35,13 @@ final class TokenBudget
 
     public static function fromConfig(): self
     {
+        $gemini = config('agents.engine') === 'gemini';
+
         return new self(
             (int) config('agents.max_delegations_per_request'),
             (float) config('agents.max_cost_usd_per_request'),
-            (float) config('agents.price_input_mtok'),
-            (float) config('agents.price_output_mtok'),
+            (float) config($gemini ? 'agents.gemini_price_input_mtok' : 'agents.price_input_mtok'),
+            (float) config($gemini ? 'agents.gemini_price_output_mtok' : 'agents.price_output_mtok'),
         );
     }
 
@@ -72,7 +79,9 @@ final class TokenBudget
 
         $entrada = $in + $write * 1.25 + $read * 0.05;
 
-        return round($entrada / 1_000_000 * $this->priceInputMtok + $out / 1_000_000 * $this->priceOutputMtok, 4);
+        $extra = $u ? 0.0 : $this->extraUsd;
+
+        return round($entrada / 1_000_000 * $this->priceInputMtok + $out / 1_000_000 * $this->priceOutputMtok + $extra, 4);
     }
 
     /** Devolve o motivo pelo qual não se pode delegar mais, ou null se ainda se pode. */

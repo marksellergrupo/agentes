@@ -23,7 +23,7 @@ Os testes (`vendor/bin/pest`) usam uma base SQLite em memória e nunca tocam nos
 ```bash
 cd C:\Users\MARKSELLER\agentes\mark-seller-platform
 php ..\agentesMarksuite\composer.phar install
-copy .env.example .env          # e preencher ANTHROPIC_API_KEY / AGENTS_ENGINE
+copy .env.example .env          # e preencher AGENTS_ENGINE e ANTHROPIC_API_KEY ou GEMINI_API_KEY
 php artisan key:generate
 php artisan migrate --seed      # papéis, 51 agentes, utilizador da direcção, cliente de exemplo
 ```
@@ -63,9 +63,12 @@ Os pedidos correm na fila: a página cria o pedido e consulta `GET /api/pedidos/
 | `AGENTS_ENGINE` | Como corre | Quando usar |
 |---|---|---|
 | `api` | Claude API com `ANTHROPIC_API_KEY` (créditos da Console) | Produção |
+| `gemini` | Gemini API da Google com `GEMINI_API_KEY` (modelo em `GEMINI_MODEL`, por omissão `gemini-3.5-flash-lite`) | Produção, como alternativa ao Claude |
 | `claude-code` | Claude Code desta máquina (`claude -p`), com a sessão já iniciada | Testes locais, sem créditos da API |
 
-Todos os agentes usam `claude-sonnet-5-5` (`AGENTS_MODEL`). Uma ficha pode indicar outro modelo no campo `model`.
+Com o motor Claude, todos os agentes usam `claude-sonnet-5-5` (`AGENTS_MODEL`); uma ficha pode indicar outro modelo no campo `model`. Com o motor Gemini usa-se sempre `GEMINI_MODEL`.
+
+No motor Gemini, a delegação usa *function calling* e a pesquisa web usa a pesquisa Google (as fontes são juntas ao fim da resposta). A pesquisa só é activada em agentes que não delegam: os coordenadores pesquisam através dos especialistas. Os prompts dos agentes foram afinados para o Claude, por isso convém comparar a qualidade antes de mudar de vez. O custo estimado usa `GEMINI_PRICE_INPUT_MTOK` e `GEMINI_PRICE_OUTPUT_MTOK` (por omissão, preços aproximados de um modelo Gemini "flash"; ajuste conforme o modelo).
 
 Protecções de custo por pedido: `AGENTS_MAX_DELEGATIONS` (12) e `AGENTS_MAX_COST_USD` (5). Existem ainda limites de iterações e de profundidade em [config/agents.php](config/agents.php).
 
@@ -90,6 +93,21 @@ Painel (Filament) ──► CreateTask ──► fila ──► RunAgentTask
 - **Humano no circuito.** Nada é enviado, publicado nem lançado. A entrega fica em *Aguarda aprovação* e só uma pessoa com papel de direcção ou de gestor de conta a pode decidir. Se pedir alterações, o agente volta a correr com a versão anterior e os comentários.
 - **Isolamento por cliente.** Um global scope em `Client`, `Task`, `TaskRun`, `Deliverable` e `Approval` limita o que cada utilizador vê. A direcção vê tudo. Os restantes papéis só vêem os clientes que lhes foram atribuídos. Os pedidos internos, sem cliente, são só da direcção.
 - **Auditoria.** O `spatie/laravel-activitylog` regista as alterações a clientes, pedidos, entregas, aprovações, versões de fichas e utilizadores. Os `task_runs` guardam entrada, saída, tokens, custo e duração, e os `tool_calls` guardam cada delegação.
+
+## Fluxos (agentes em sequência)
+
+Além dos pedidos livres (o agente escolhido decide e delega), há **fluxos**: receitas em que vários agentes
+trabalham em sequência e cada um recebe o que os anteriores entregaram. Estão em `config/workflows.php`.
+
+- **Post para redes sociais:** Design Gráfico (06.2) cria a arte → Copywriting (04.5) escreve a legenda →
+  Gestor de Redes Sociais (07.1) escolhe hashtags, redes e horário. A imagem é gerada pela Gemini
+  (`GEMINI_IMAGE_MODEL`). No fim: **Aprovar e publicar** (ou agendar) nas contas da empresa.
+- **Anúncio para Facebook e Instagram:** Criativos (05.6) → Copywriting (04.5) → Meta Ads (05.3).
+
+A publicação usa a conta **Zernio** da Mark Seller (`ZERNIO_API_KEY`). Cada empresa liga as suas redes uma vez no portal, na página
+**Redes sociais**. Nada é publicado sem aprovação. Sem chave do Zernio, a empresa descarrega a arte e copia a legenda.
+
+Para criar um fluxo novo basta acrescentar uma entrada em `config/workflows.php` (sem código).
 
 ## Papéis
 

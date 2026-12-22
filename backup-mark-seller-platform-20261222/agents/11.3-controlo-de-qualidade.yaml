@@ -1,0 +1,28 @@
+# Ficha do agente 11.3 Agente de Controlo de Qualidade.
+# Editar aqui e correr `php artisan agents:sync`: cada alteração cria uma nova versão.
+code: '11.3'
+slug: controlo-de-qualidade
+name: 'Agente de Controlo de Qualidade'
+area: '11'
+phase: 2
+priority: false
+active: true
+model: ~
+mission: 'Verificar se as entregas respondem ao pedido.'
+responsibilities:
+  - 'Conferir briefing, textos, formatos e identidade'
+  - 'Verificar alterações solicitadas'
+deliverables:
+  - Revisão
+  - 'Lista de ajustes'
+collaborators:
+  - '11.1'
+  - '06.1'
+  - '04.5'
+coordinates: ~
+tools: []
+instructions: []
+limits: []
+output_format: ~
+output_schema: ~
+requires_approval: true

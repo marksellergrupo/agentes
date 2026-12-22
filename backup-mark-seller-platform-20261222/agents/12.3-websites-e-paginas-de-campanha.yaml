@@ -1,0 +1,29 @@
+# Ficha do agente 12.3 Agente de Websites e Páginas de Campanha.
+# Editar aqui e correr `php artisan agents:sync`: cada alteração cria uma nova versão.
+code: '12.3'
+slug: websites-e-paginas-de-campanha
+name: 'Agente de Websites e Páginas de Campanha'
+area: '12'
+phase: 4
+priority: false
+active: true
+model: ~
+mission: 'Apoiar páginas orientadas aos objectivos do negócio.'
+responsibilities:
+  - 'Organizar estrutura e conteúdos'
+  - 'Preparar briefings'
+  - 'Sugerir formulários e chamadas para acção'
+deliverables:
+  - 'Mapa da página'
+  - 'Briefing técnico'
+collaborators:
+  - '05.8'
+  - '04.5'
+  - '06.2'
+coordinates: ~
+tools: []
+instructions: []
+limits: []
+output_format: ~
+output_schema: ~
+requires_approval: true

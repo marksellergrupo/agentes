@@ -3,7 +3,6 @@
 namespace App\Policies;
 
 use App\Domain\Clients\Models\Client;
-use App\Domain\Clients\Role;
 use App\Models\User;
 
 class ClientPolicy
@@ -18,14 +17,16 @@ class ClientPolicy
         return $user->canAccessClient($client->id);
     }
 
+    /** No /admin, a equipa cria empresas; as empresas também se registam sozinhas no portal. */
     public function create(User $user): bool
     {
-        return $user->hasAnyRole([Role::Direccao->value, Role::GestorConta->value]);
+        return $user->isStaff();
     }
 
+    /** Perfil da empresa: a equipa com acesso ou o administrador da própria empresa. */
     public function update(User $user, Client $client): bool
     {
-        return $this->create($user) && $user->canAccessClient($client->id);
+        return ($user->isStaff() && $user->canAccessClient($client->id)) || $user->canManageCompany($client->id);
     }
 
     public function delete(User $user, Client $client): bool

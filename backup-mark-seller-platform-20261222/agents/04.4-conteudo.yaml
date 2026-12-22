@@ -1,0 +1,30 @@
+# Ficha do agente 04.4 Agente de Conteúdo.
+# Editar aqui e correr `php artisan agents:sync`: cada alteração cria uma nova versão.
+code: '04.4'
+slug: conteudo
+name: 'Agente de Conteúdo'
+area: '04'
+phase: 4
+priority: false
+active: true
+model: ~
+mission: 'Planear conteúdos relevantes para cada público.'
+responsibilities:
+  - 'Definir temas e rubricas'
+  - 'Criar calendários'
+  - 'Adaptar conteúdos'
+  - 'Organizar sequências'
+deliverables:
+  - 'Calendário editorial'
+  - Briefings
+collaborators:
+  - '04.1'
+  - '04.5'
+  - '07.1'
+coordinates: ~
+tools: []
+instructions: []
+limits: []
+output_format: ~
+output_schema: ~
+requires_approval: true

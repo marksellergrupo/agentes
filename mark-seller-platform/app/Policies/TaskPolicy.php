@@ -9,9 +9,10 @@ use App\Models\User;
 
 class TaskPolicy
 {
+    /** Equipa Mark Seller ou pessoa de uma empresa (o scope limita aos pedidos a que tem acesso). */
     public function viewAny(User $user): bool
     {
-        return $user->isStaff();
+        return $user->isStaff() || $user->accessibleClientIds() !== [];
     }
 
     public function view(User $user, Task $task): bool
@@ -37,14 +38,13 @@ class TaskPolicy
     }
 
     /**
-     * Aprovar, rejeitar ou pedir alterações: só pessoas com papel de aprovação,
-     * com acesso ao cliente, e só em tarefas raiz com uma entrega pendente.
+     * Aprovar, rejeitar ou pedir alterações: a direcção, o gestor atribuído e o administrador
+     * da empresa; só em tarefas raiz com uma entrega pendente.
      * (Os agentes não têm utilizador, por isso nunca aprovam o próprio trabalho.)
      */
     public function decide(User $user, Task $task): bool
     {
-        return $user->canApprove()
-            && $user->canAccessClient($task->client_id)
+        return $user->canApproveFor($task->client_id)
             && $task->isRoot()
             && $task->status === TaskStatus::AguardaAprovacao
             && $task->deliverables()->where('status', DeliverableStatus::Pendente)->exists();

@@ -18,6 +18,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Hash;
 
 class UserResource extends Resource
@@ -26,11 +27,17 @@ class UserResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
 
-    protected static ?string $modelLabel = 'utilizador';
+    protected static ?string $modelLabel = 'membro da equipa';
 
-    protected static ?string $pluralModelLabel = 'utilizadores';
+    protected static ?string $pluralModelLabel = 'equipa Mark Seller';
 
     protected static ?int $navigationSort = 5;
+
+    /** Só a equipa da agência; as pessoas das empresas vêem-se na ficha de cada empresa. */
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->whereHas('roles');
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -52,17 +59,17 @@ class UserResource extends Resource
                             ->helperText(fn (string $operation) => $operation === 'edit' ? 'Deixe vazio para manter a actual.' : null),
                         Select::make('roles')
                             ->label('Papel')
-                            ->relationship('roles', 'name')
+                            ->relationship('roles', 'name', fn (Builder $query) => $query->whereIn('name', array_column(Role::cases(), 'value')))
                             ->getOptionLabelFromRecordUsing(fn ($record) => Role::tryFrom($record->name)?->label() ?? $record->name)
                             ->preload()
                             ->required(),
                     ]),
-                Section::make('Clientes atribuídos')
-                    ->description('A direcção vê todos os clientes; os restantes papéis só vêem os clientes aqui indicados.')
+                Section::make('Empresas que acompanha')
+                    ->description('A direcção vê todas as empresas; um gestor de conta só vê as empresas aqui indicadas.')
                     ->schema([
-                        Select::make('clients')
+                        Select::make('managedClients')
                             ->hiddenLabel()
-                            ->relationship('clients', 'name')
+                            ->relationship('managedClients', 'name')
                             ->multiple()
                             ->preload(),
                     ]),
@@ -77,7 +84,7 @@ class UserResource extends Resource
                 TextColumn::make('email')->label('Email')->searchable(),
                 TextColumn::make('roles.name')->label('Papel')->badge()
                     ->formatStateUsing(fn (string $state) => Role::tryFrom($state)?->label() ?? $state),
-                TextColumn::make('clients.name')->label('Clientes')->badge()->limitList(3)->placeholder('-'),
+                TextColumn::make('managedClients.name')->label('Empresas')->badge()->limitList(3)->placeholder('-'),
             ])
             ->recordActions([
                 EditAction::make(),

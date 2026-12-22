@@ -10,14 +10,30 @@ return [
     // Pasta das fichas YAML (fonte de verdade, versionada no Git).
     'path' => base_path('agents'),
 
-    // Modelo por omissão de todos os agentes (a ficha pode indicar outro em `model`).
-    'model' => env('AGENTS_MODEL', 'claude-sonnet-5-5'),
-
     // Motor de execução:
     //   'api'         -> Claude API com ANTHROPIC_API_KEY (produção; exige créditos na Console)
+    //   'gemini'      -> Gemini API da Google com GEMINI_API_KEY
     //   'claude-code' -> Claude Code desta máquina (`claude -p`), com a sessão do Claude (só testes locais)
     'engine' => env('AGENTS_ENGINE', 'api'),
     'claude_code_bin' => env('AGENTS_CLAUDE_BIN', ''),
+
+    // Modelo por omissão de todos os agentes (a ficha pode indicar outro em `model`).
+    // Com o motor 'gemini' usa-se GEMINI_MODEL.
+    'model' => env('AGENTS_ENGINE', 'api') === 'gemini'
+        ? env('GEMINI_MODEL', 'gemini-3.5-flash-lite')
+        : env('AGENTS_MODEL', 'claude-sonnet-5-5'),
+
+    // ── Gemini (motor 'gemini') ──
+    'gemini_api_key' => env('GEMINI_API_KEY'),
+    'gemini_model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+    // Imagens (artes dos fluxos): Gemini "Nano Banana", com a mesma chave.
+    'gemini_image_model' => env('GEMINI_IMAGE_MODEL', 'gemini-3.1-flash-image'),
+    'gemini_image_price' => (float) env('GEMINI_IMAGE_PRICE', 0.04), // USD por imagem (estimativa)
+    'gemini_max_tokens' => (int) env('GEMINI_MAX_TOKENS', 32000), // inclui o raciocínio
+    // Preço por milhão de tokens (USD), só para estimativa (valores aproximados de um modelo "flash");
+    // ajuste se usar outro modelo (ex.: gemini-2.5-pro).
+    'gemini_price_input_mtok' => (float) env('GEMINI_PRICE_INPUT_MTOK', 0.30),
+    'gemini_price_output_mtok' => (float) env('GEMINI_PRICE_OUTPUT_MTOK', 2.50),
 
     // Esforço de raciocínio (low | medium | high | xhigh | max).
     'effort_coordinator' => env('AGENTS_EFFORT_COORDINATOR', 'high'),

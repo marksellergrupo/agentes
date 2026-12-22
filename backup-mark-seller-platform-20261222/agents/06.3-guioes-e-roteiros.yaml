@@ -1,0 +1,30 @@
+# Ficha do agente 06.3 Agente de Guiões e Roteiros.
+# Editar aqui e correr `php artisan agents:sync`: cada alteração cria uma nova versão.
+code: '06.3'
+slug: guioes-e-roteiros
+name: 'Agente de Guiões e Roteiros'
+area: '06'
+phase: 4
+priority: false
+active: true
+model: ~
+mission: 'Criar roteiros para vídeos e campanhas.'
+responsibilities:
+  - 'Estruturar narrativa'
+  - 'Escrever voz-off'
+  - 'Descrever cenas'
+  - 'Adaptar duração e chamadas para acção'
+deliverables:
+  - 'Guião técnico'
+  - 'Guião de locução'
+collaborators:
+  - '06.1'
+  - '06.4'
+  - '04.5'
+coordinates: ~
+tools: []
+instructions: []
+limits: []
+output_format: ~
+output_schema: ~
+requires_approval: true

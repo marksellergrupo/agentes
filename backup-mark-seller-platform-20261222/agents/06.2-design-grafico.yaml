@@ -1,0 +1,28 @@
+# Ficha do agente 06.2 Agente de Design Gráfico.
+# Editar aqui e correr `php artisan agents:sync`: cada alteração cria uma nova versão.
+code: '06.2'
+slug: design-grafico
+name: 'Agente de Design Gráfico'
+area: '06'
+phase: 4
+priority: false
+active: true
+model: ~
+mission: 'Apoiar a criação de peças digitais e físicas.'
+responsibilities:
+  - 'Preparar briefings'
+  - 'Sugerir composição e formatos'
+  - 'Aplicar orientações de identidade visual'
+deliverables:
+  - 'Orientações para artes, carrosséis e materiais'
+collaborators:
+  - '06.1'
+  - '05.6'
+  - '07.1'
+coordinates: ~
+tools: []
+instructions: []
+limits: []
+output_format: ~
+output_schema: ~
+requires_approval: true

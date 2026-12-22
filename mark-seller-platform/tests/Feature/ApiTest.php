@@ -12,7 +12,7 @@ beforeEach(function () {
     $this->b = Client::factory()->create(['name' => 'Cliente B']);
     $this->direccao = utilizador(Role::Direccao);
     $this->gestorA = utilizador(Role::GestorConta, $this->a);
-    $this->operadorA = utilizador(Role::Operador, $this->a);
+    $this->operadorA = pessoaDaEmpresa(comPacote($this->a));
 });
 
 it('faz login com email e palavra-passe e devolve um token', function () {
@@ -29,7 +29,7 @@ it('faz login com email e palavra-passe e devolve um token', function () {
 it('recusa credenciais erradas e utilizadores sem papel de equipa', function () {
     $this->postJson('/api/login', ['email' => $this->direccao->email, 'password' => 'errada'])->assertUnprocessable();
 
-    $cliente = utilizador(Role::Cliente);
+    $cliente = App\Models\User::factory()->create(); // sem papel de equipa e sem empresa
     $cliente->update(['password' => 'segredo-forte-123']);
     $this->postJson('/api/login', ['email' => $cliente->email, 'password' => 'segredo-forte-123'])->assertUnprocessable();
 });
@@ -76,7 +76,7 @@ it('cria um pedido que aparece no admin, e devolve o resultado com delegações'
     $task = Task::find($r->json('id'));
     expect($task->requested_by)->toBe($this->operadorA->id)
         ->and($task->client_id)->toBe($this->a->id)
-        ->and($r->json('url_admin'))->toContain("/admin/tasks/{$task->id}");
+        ->and($r->json('url_admin'))->toContain("/app/{$this->a->slug}/pedidos/{$task->id}"); // pessoa da empresa: abre no portal
 });
 
 it('não deixa criar nem ver pedidos de clientes de outros', function () {
@@ -132,6 +132,6 @@ it('repete um pedido que falhou', function () {
 });
 
 it('serve a página dos agentes', function () {
-    $this->get('/')->assertRedirect('/agentes/');
+    $this->get('/agentes')->assertRedirect('/agentes/');
     expect(file_get_contents(public_path('agentes/index.html')))->toContain("const API = '/api'");
 });

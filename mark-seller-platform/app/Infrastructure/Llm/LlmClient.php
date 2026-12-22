@@ -20,6 +20,6 @@ interface LlmClient
      */
     public function create(string $model, string $system, array $messages, array $tools, string $effort): object;
 
-    /** Nome do motor, para registo nas execuções ('api', 'claude-code', 'fake'). */
+    /** Nome do motor, para registo nas execuções ('api', 'gemini', 'claude-code', 'fake'). */
     public function engine(): string;
 }

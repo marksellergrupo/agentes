@@ -1,0 +1,30 @@
+# Ficha do agente 11.1 Agente Gestor de Projectos.
+# Editar aqui e correr `php artisan agents:sync`: cada alteração cria uma nova versão.
+code: '11.1'
+slug: gestor-de-projectos
+name: 'Agente Gestor de Projectos'
+area: '11'
+phase: 2
+priority: false
+active: true
+model: ~
+mission: 'Garantir que os projectos têm responsáveis e prazos definidos.'
+responsibilities:
+  - 'Organizar tarefas'
+  - 'Acompanhar progresso'
+  - 'Registar dependências'
+  - 'Sinalizar atrasos'
+deliverables:
+  - 'Plano do projecto'
+  - Cronograma
+collaborators:
+  - '01.1'
+  - '03.2'
+  - '11.3'
+coordinates: ~
+tools: []
+instructions: []
+limits: []
+output_format: ~
+output_schema: ~
+requires_approval: true
